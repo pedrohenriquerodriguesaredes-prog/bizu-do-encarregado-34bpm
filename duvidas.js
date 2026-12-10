@@ -230,7 +230,7 @@
     return ACV.partes.map(function (p) {
       var s = 0, ach = 0; termos.forEach(function (w) { if (p.R[w]) { s += exp[w] * Math.log(1 + N / (1 + (ACV_DF[w] || 0))); ach++; } });
       return { p: p, s: s * (ach > 1 ? 1 + ach * 0.15 : 1) };
-    }).filter(function (x) { return x.s >= 6; }).sort(function (a, b) { return b.s - a.s; }).slice(0, n || 3).map(function (x) {
+    }).filter(function (x) { return x.s >= 6; }).sort(function (a, b) { return b.s - a.s; }).filter(function (x) { var c = x.p.k + '|' + x.p.p; if (this[c]) return false; this[c] = 1; return true; }, {}).slice(0, n || 3).map(function (x) {
       var d = ACV.docs[x.p.k] || {}; return { k: x.p.k, doc: d.n || x.p.k, pag: x.p.p, pdf: !!d.pdf, txt: trecho(x.p.t, exp), completo: x.p.t };
     });
   };
