@@ -1,2 +1,51 @@
-# bizu-do-encarregado-34bpm
-BIZU DO ENCARREGADO - 34º BPM: roteiro, prazos e peçs dos procedimentos administrativos e de PJM
+# BIZU DO ENCARREGADO - 34º BPM
+
+Assistente do encarregado de **procedimentos administrativos e de Polícia Judiciária Militar** da PMMG. O militar escolhe o procedimento e o site conduz do recebimento à remessa: roteiro, prazos, conferência e **todas as peças preenchidas** sobre a folha-modelo do 34º BPM, com pré-visualização editável, Word/Google Docs e **assistente de IA gratuito e opcional**.
+
+Desenvolvido por **Arêdes, Asp 26**. Conteúdo de orientação e modelos de referência: [Bizu do Encarregado](https://www.bizudoencarregado.com.br/in%C3%ADcio). Base de código: Sistema APF – 34º BPM.
+
+> Ferramenta de apoio. **Não substitui** o MAPPA, o CEDM, o CPPM, o MAGEF nem os manuais oficiais. Valide sempre com o NJD da Unidade.
+
+## Procedimentos
+
+| Fase | Procedimentos |
+|---|---|
+| **1 – peças no site** | SAD, PCD, PAV Frota Locada, PAV Frota Orgânica, LI, IPM, Relatório de Acidente com Viatura, Reclamação de Atuação Policial (Ouvidoria), APF (cópia do Sistema APF em `apf/`) |
+| **2 – guia e modelos do Bizu + Assistente IA** | RIP, PADS, PAD, CEDMU, PAE, IT, IPD, AO, PPA, SINSO, PAB, PAC, PRU, PAP, PACE |
+
+## Funções
+
+- Escolha do procedimento → abas **Dados · Roteiro e peças · Prazos · Conferência**
+- Peças por pessoa (uma notificação/termo por testemunha, sindicado, entrevistado…)
+- Pré-visualização fiel, edição direta, desfazer, restaurar, Word, Google Docs, .zip, PDF único para o SICOR, roteiro para impressão
+- IA na peça (comparativo antes/depois) e **Assistente IA** em todas as telas, com anonimização
+- Prazos em dias corridos e úteis (prorrogação, sobrestamento, vários acusados, preso), alertas e linha do tempo
+- Validador e barema por procedimento; banco de fundamentos; importação do REDS; oitivas em áudio com transcrição; ditado; QR com PIN para passar a outro militar
+- **MAPPA anotado** para baixar; PWA offline; privacidade (Sessão protegida por padrão)
+
+## Privacidade e custo zero
+
+Sem servidor e sem banco de dados: nada é enviado ao site. Sessão protegida (padrão) apaga tudo ao fechar a aba; uso pessoal mantém no aparelho por até 72h sem uso. A IA é de cada usuário (copiar e colar, chave gratuita do Gemini ou IA do navegador) e só funciona quando ligada.
+
+## MAPPA anotado
+
+Envie o PDF para a raiz do repositório com o nome **`mappa-anotado.pdf`** (*Add file › Upload files*). O botão 📘 passa a baixar essa cópia. Sem ela, o botão usa o link do Google Drive definido em `config.js` (`MAPPA_DRIVE`).
+
+## Incluir ou alterar um procedimento
+
+Cada procedimento é um arquivo em `procedimentos/`. Os modelos usam uma notação simples:
+
+| Linha | Resultado |
+|---|---|
+| `# TEXTO` | título centralizado em negrito |
+| `> texto` | parágrafo justificado com recuo |
+| `| texto` / `< texto` / `-> texto` / `= texto` | justificado sem recuo / à esquerda / à direita / centralizado |
+| `@ NOME | FUNÇÃO` | bloco de assinatura |
+| `[[testemunhas_lista]] … [[/testemunhas_lista]]` | repete para cada pessoa (campos `{i_…}`) |
+| `**negrito**`, `==trecho a redigir==`, `{campo}`, `{#campo}…{/campo}` | formatação, lacuna em amarelo, dado, condicional |
+
+Peças com `por: 'testemunhas'` saem uma por pessoa (campos `{p_…}`). Depois de editar, aumente a versão do cache em `sw.js`.
+
+## Publicar no GitHub Pages
+
+*Settings › Pages › Deploy from a branch › main / (root)*. Google Docs automático: veja a seção correspondente do README do Sistema APF (mesmo passo a passo; o complemento aqui se chama **Assistente Bizu**).

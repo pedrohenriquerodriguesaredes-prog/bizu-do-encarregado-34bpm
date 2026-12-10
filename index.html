@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIZU DO ENCARREGADO - 34º BPM</title>
+<meta name="description" content="Roteiro, prazos, conferência e peças dos procedimentos administrativos e de PJM da PMMG, com pré-visualização e assistente de IA.">
+<meta name="theme-color" content="#2b2a2b">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://generativelanguage.googleapis.com https://www.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co; frame-src https://accounts.google.com; worker-src 'self' blob:; media-src 'self' blob: mediastream:">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="bizu.css">
+</head>
+<body>
+<header class="topo">
+  <div class="wrap topo-in">
+    <img src="brasao_34bpm.png" alt="Brasão do 34º BPM" class="logo">
+    <div class="titulo">
+      <h1>BIZU DO ENCARREGADO - 34º BPM</h1>
+      <p id="uni-titulo">Assistente do encarregado de procedimentos administrativos e de Polícia Judiciária Militar</p>
+    </div>
+    <span id="proc-label" class="tipo-label" hidden></span>
+  </div>
+  <nav class="wrap nav" aria-label="Menu">
+    <button id="ir-inicio">🏠 Procedimentos</button>
+    <span id="nav-proc" hidden>
+      <button data-aba="dados">1. Dados</button>
+      <button data-aba="roteiro">2. Roteiro e peças</button>
+      <button data-aba="prazos">3. Prazos</button>
+      <button data-aba="conf">4. Conferência</button>
+      <button id="abrir-previa-topo">👁 Pré-visualizar</button>
+    </span>
+    <button id="abrir-assistente">🤖 Assistente IA</button>
+    <button id="abrir-mappa">📘 MAPPA anotado</button>
+    <button id="abrir-config" title="Configurações">⚙️</button>
+  </nav>
+</header>
+
+<div id="faixa-privacidade" class="faixa"></div>
+
+<main class="wrap">
+  <p class="aviso">Ferramenta de apoio. <b>Não substitui</b> o MAPPA, o CEDM, o CPPM, o MAGEF nem os manuais oficiais da PMMG. Valide sempre com o NJD da Unidade. <span id="offline-status"></span></p>
+
+  <!-- ================= TELA 1: ESCOLHA DO PROCEDIMENTO ================= -->
+  <div id="tela-inicio">
+    <section class="card">
+      <h2><span>1</span> Qual procedimento você vai conduzir?</h2>
+      <input id="busca-proc" type="search" placeholder="Pesquisar (ex.: SAD, viatura, ouvidoria, IPM)" aria-label="Pesquisar procedimento">
+      <div id="cards-proc"></div>
+      <p class="muted">Os cartões marcados <b>Fase 2</b> ainda não têm peças no site: abrem o guia do Bizu do Encarregado e os modelos oficiais. O <b>Assistente IA</b> ajuda em qualquer um deles.</p>
+    </section>
+
+    <section id="sec-unidade" class="card">
+      <h2><span>2</span> Sua Unidade <small>vale para todos os procedimentos · fica salva neste aparelho (dados não sigilosos)</small></h2>
+      <form id="form-unidade" autocomplete="off">
+        <label>Unidade<select id="uni-sel"></select></label>
+        <div class="g3">
+          <label class="span2">Nome da Unidade<input data-uni="nome" placeholder="ex.: 34º Batalhão de Polícia Militar"></label>
+          <label>Sigla<input data-uni="sigla" placeholder="ex.: 34º BPM"></label>
+          <label class="span3">Comando / Região (2ª linha do cabeçalho)<input data-uni="cab_comando" placeholder="ex.: 1ª Região de Polícia Militar"></label>
+          <label class="span2">Endereço (rua, nº e bairro)<input data-uni="endereco"></label>
+          <label>CEP<input data-uni="cep" inputmode="numeric"></label>
+          <label>Cidade<input data-uni="cidade"></label>
+          <label>Telefone (opcional)<input data-uni="telefone" inputmode="tel"></label>
+          <label>Comandante da Unidade<input data-uni="cmt" placeholder="ex.: Ten Cel PM NOME COMPLETO, Comandante do 34º BPM"></label>
+        </div>
+        <p class="muted">Prévia do cabeçalho: <b id="previa-cab"></b></p>
+      </form>
+    </section>
+  </div>
+
+  <!-- ================= TELA 2: CONSTRUÇÃO DAS PEÇAS ================= -->
+  <div id="tela-proc" hidden>
+    <section class="card proc-cab">
+      <div class="proc-tit"><span id="proc-icone" class="proc-icone"></span><div><h2 id="proc-nome"></h2><p id="proc-desc" class="muted"></p></div></div>
+      <div class="acoes-linha" id="proc-links"></div>
+      <details class="legis"><summary>📚 Legislação de referência</summary><ul id="proc-legis"></ul></details>
+    </section>
+
+    <section id="aba-dados" class="card aba">
+      <h2><span>1</span> Dados <small>preencha uma vez: todas as peças saem preenchidas</small></h2>
+      <div class="acoes-linha">
+        <button type="button" class="btn sec" id="abrir-reds" data-so="reds">📄 Importar do REDS</button>
+        <button type="button" class="btn sec" id="abrir-audios" data-so="oitivas">🎙 Oitivas em áudio</button>
+        <button type="button" class="btn sec" id="copiar-gdocs">📋 Copiar dados para o Google Docs</button>
+        <button type="button" class="btn sec" id="abrir-qr">📲 Passar a outro militar (QR)</button>
+      </div>
+      <form id="form-dados" autocomplete="off"></form>
+      <p id="resumo" class="resumo"></p>
+    </section>
+
+    <section id="aba-roteiro" class="card aba" hidden>
+      <h2><span>2</span> Roteiro na ordem das peças</h2>
+      <div class="progresso"><div id="barra"></div><span id="barra-txt"></span></div>
+      <div class="acoes-linha">
+        <button class="btn" id="baixar-todos">⬇ Baixar peças (.zip)</button>
+        <button class="btn sec" id="pdf-sicor">🖨 PDF único (SICOR)</button>
+        <button class="btn sec" id="imprimir-roteiro">🗒 Imprimir roteiro</button>
+        <label class="chk"><input type="checkbox" id="incluir-orient"> incluir as orientações do sistema nos .docx</label>
+      </div>
+      <p class="muted">Trechos em <mark>amarelo</mark> são para você redigir. Campos sem dado saem como <span class="vz">__________</span>. Peças "se for o caso" só entram no .zip se marcadas. Peças por pessoa (uma por testemunha, sindicado etc.) aparecem automaticamente.</p>
+      <div id="roteiro"></div>
+    </section>
+
+    <section id="aba-prazos" class="card aba" hidden>
+      <h2><span>3</span> Prazos</h2>
+      <div id="prazos-out"></div>
+      <label class="chk"><input type="checkbox" id="alertas-on"> Avisar no celular quando faltar 3 dias, 1 dia e no vencimento (com o site aberto ou instalado)</label>
+      <h3>Linha do tempo</h3>
+      <div id="linha-tempo" class="linha-tempo"></div>
+    </section>
+
+    <section id="aba-conf" class="card aba" hidden>
+      <h2><span>4</span> Conferência final</h2>
+      <h3>Validador automático</h3>
+      <div id="validador"></div>
+      <h3>Barema (marque antes da remessa)</h3>
+      <ol id="barema" class="barema"></ol>
+      <div class="acoes-linha"><button class="btn sec" data-abrir-assistente="Revise o procedimento com base no checklist e aponte o que falta antes da remessa.">🤖 Pedir revisão ao Assistente</button></div>
+    </section>
+
+    <section class="card fim">
+      <button class="btn perigo" id="limpar">🗑 Apagar dados deste procedimento</button>
+      <p class="muted">Os dados <b>nunca</b> são enviados a servidor do site. Em computador compartilhado, mantenha a <b>Sessão protegida</b>: tudo some ao fechar a aba (LGPD).</p>
+    </section>
+  </div>
+
+  <footer class="rodape">Desenvolvido por <b>Arêdes, Asp 26</b> · BIZU DO ENCARREGADO - 34º BPM · conteúdo de orientação e modelos de referência do <a href="https://www.bizudoencarregado.com.br/in%C3%ADcio" target="_blank" rel="noopener">Bizu do Encarregado</a></footer>
+</main>
+
+<!-- PRÉ-VISUALIZAÇÃO -->
+<div id="previa" class="modal" hidden>
+  <div class="previa-in">
+    <aside class="previa-lista" id="previa-lista"></aside>
+    <div class="previa-centro">
+      <div class="previa-barra">
+        <button class="btn sec" id="pv-ant" title="Peça anterior">←</button>
+        <strong id="pv-titulo"></strong>
+        <button class="btn sec" id="pv-prox" title="Próxima peça">→</button>
+        <span class="esp"></span>
+        <button class="btn sec" id="pv-desfazer">↶ Desfazer</button>
+        <button class="btn sec" id="pv-restaurar">⟲ Restaurar do modelo</button>
+        <button class="btn" id="pv-word">Word</button>
+        <button class="btn" id="pv-gdocs">Google Docs</button>
+        <button class="btn sec" id="pv-imprimir">🖨</button>
+        <button class="btn sec" id="pv-fechar" aria-label="Fechar">✕</button>
+      </div>
+      <div class="previa-dica" id="pv-dica"></div>
+      <div class="previa-scroll"><div id="pv-folha" class="folha"></div></div>
+      <div class="previa-ia" id="pv-ia">
+        <div class="ia-cab"><b>🤖 Pedir à IA nesta peça</b> <span id="ia-modo-txt" class="muted"></span>
+          <label class="chk"><input type="radio" name="ia-escopo" value="peca" checked> peça inteira</label>
+          <label class="chk"><input type="radio" name="ia-escopo" value="selecao"> só o parágrafo selecionado</label>
+          <button class="btn sec" id="ditar" title="Ditado por voz">🎤 Ditar</button>
+          <button class="btn sec" data-abrir-audios title="Gravar ou enviar áudio da oitiva">🎙 Áudio</button>
+          <button class="btn sec" id="abrir-fund">§ Fundamentos</button>
+        </div>
+        <div class="atalhos" id="ia-atalhos"></div>
+        <div class="ia-linha">
+          <textarea id="ia-pedido" rows="2" placeholder="Ex.: redija a análise das provas com base nos depoimentos, em linguagem formal"></textarea>
+          <button class="btn" id="ia-aplicar">Aplicar com IA</button>
+        </div>
+        <div id="ia-colar" hidden>
+          <p class="muted">1) Copie o comando · 2) cole na IA gratuita que preferir · 3) cole a resposta aqui.</p>
+          <div class="acoes-linha">
+            <button class="btn" id="ia-copiar">📋 Copiar comando</button>
+            <a class="btn sec" href="https://gemini.google.com/app" target="_blank" rel="noopener">Abrir Gemini</a>
+            <a class="btn sec" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir ChatGPT</a>
+            <a class="btn sec" href="https://claude.ai/new" target="_blank" rel="noopener">Abrir Claude</a>
+          </div>
+          <textarea id="ia-resposta" rows="4" placeholder="Cole aqui a resposta da IA"></textarea>
+          <button class="btn" id="ia-processar">Aplicar resposta colada</button>
+        </div>
+        <div id="ia-diff" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ASSISTENTE IA (todas as telas) -->
+<aside id="assistente" class="assistente" hidden aria-label="Assistente IA">
+  <div class="as-cab"><b>🤖 Assistente Bizu</b> <span id="as-modo" class="muted"></span><span class="esp"></span>
+    <button class="btn sec mini" id="as-limpar" title="Nova conversa">Nova</button><button class="btn sec mini" id="as-fechar" aria-label="Fechar">✕</button></div>
+  <div id="as-config" class="as-config" hidden>
+    <p><b>Escolha como usar a IA (gratuito):</b></p>
+    <div class="acoes-linha"><button class="btn mini" data-as-modo="copiar">Copiar e colar (sem chave)</button><button class="btn sec mini" data-as-modo="gemini">Minha chave do Gemini</button><button class="btn sec mini" data-as-modo="navegador">IA do navegador</button></div>
+  </div>
+  <div id="as-conversa" class="as-conversa"></div>
+  <div class="atalhos" id="as-atalhos"></div>
+  <label class="chk" id="as-dados-l"><input type="checkbox" id="as-dados" checked> enviar o resumo deste procedimento (anonimizado)</label>
+  <div class="ia-linha"><textarea id="as-pergunta" rows="2" placeholder="Pergunte: ex.: posso ouvir a testemunha da defesa antes da do processo?"></textarea><button class="btn" id="as-enviar">Enviar</button></div>
+  <div id="as-colar" hidden>
+    <div class="acoes-linha"><a class="btn sec mini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a><a class="btn sec mini" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="btn sec mini" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div>
+    <textarea id="as-resposta" rows="4" placeholder="Cole aqui a resposta da IA"></textarea>
+    <button class="btn mini" id="as-processar">Mostrar resposta</button>
+  </div>
+</aside>
+
+<div id="janela" class="modal" hidden><div class="janela-in"><button class="btn sec fechar" data-fechar>✕</button><div id="janela-corpo"></div></div></div>
+<div id="impressao" class="so-impressao"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="pizzip.min.js"></script>
+<script src="unidades.js"></script>
+<script src="folha.js"></script>
+<script src="fundamentos.js"></script>
+<script src="core.js"></script>
+<script src="procedimentos/disciplinar.js"></script>
+<script src="procedimentos/pav.js"></script>
+<script src="procedimentos/li_ipm.js"></script>
+<script src="procedimentos/anexos.js"></script>
+<script src="procedimentos/fase2.js"></script>
+<script src="docx.js"></script>
+<script src="ia.js"></script>
+<script src="previa.js"></script>
+<script src="recursos.js"></script>
+<script src="qr.js"></script>
+<script src="audio.js"></script>
+<script src="config.js"></script>
+<script src="google.js"></script>
+<script src="assistente.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
