@@ -60,7 +60,7 @@
     if (p.fase === 2) { abrirFase2(p); return; }
     A.abrirProc(id);
     if (location.hash !== '#p/' + id) history.replaceState(null, '', '#p/' + id);
-    $('#tela-inicio').hidden = true; $('#tela-duvidas').hidden = true; $('#tela-proc').hidden = false; $('#nav-proc').hidden = false;
+    $('#tela-inicio').hidden = true; $('#tela-proc').hidden = false; $('#nav-proc').hidden = false;
     $('#proc-label').hidden = false; $('#proc-label').textContent = p.sigla;
     $('#uni-titulo').textContent = p.nome + (A.unidade.sigla ? ' · ' + A.unidade.sigla : '');
     $('#proc-icone').textContent = p.icone || '📄'; $('#proc-nome').textContent = p.sigla + ' – ' + p.nome; $('#proc-desc').textContent = p.descricao || '';
@@ -76,18 +76,12 @@
   };
   function irInicio() {
     A.fecharProc(); history.replaceState(null, '', '#inicio');
-    $('#tela-inicio').hidden = false; $('#tela-duvidas').hidden = true; $('#tela-proc').hidden = true; $('#nav-proc').hidden = true; $('#proc-label').hidden = true;
+    $('#tela-inicio').hidden = false; $('#tela-proc').hidden = true; $('#nav-proc').hidden = true; $('#proc-label').hidden = true;
     $('#uni-titulo').textContent = 'Assistente do encarregado de procedimentos administrativos e de Polícia Judiciária Militar';
     renderUnidade(); renderCards($('#busca-proc').value); faixa(); window.scrollTo(0, 0);
   }
-  function irDuvidas() {
-    var proc = A.estado ? A.estado.proc : '';
-    A.fecharProc(); history.replaceState(null, '', '#duvidas');
-    $('#tela-inicio').hidden = true; $('#tela-proc').hidden = true; $('#tela-duvidas').hidden = false; $('#nav-proc').hidden = true;
-    $('#proc-label').hidden = false; $('#proc-label').textContent = 'DÚVIDAS';
-    $('#uni-titulo').textContent = 'Dúvidas do Encarregado – base do NJD com IA';
-    A.abrirDuvidas(proc); window.scrollTo(0, 0);
-  }
+  // Dúvidas: painel por cima da tela atual — o encarregado não perde o que estava fazendo
+  function irDuvidas(peca) { A.abrirDuvidas(A.estado ? A.estado.proc : '', peca); }
   A.irDuvidas = irDuvidas;
   function mostrarAba(a) {
     abaAtual = a;
@@ -177,6 +171,7 @@
           (m && m.oitiva ? '<button class="btn sec mini" data-abrir-audios>🎙 Áudio da oitiva</button>' : '') +
           (m && m.original ? '<a class="btn sec mini" href="https://drive.google.com/file/d/' + esc(m.original) + '/view" target="_blank" rel="noopener">Modelo original ↗</a>' : '') +
           (p.opcional ? '<label class="chk"><input type="checkbox" data-incluir="' + p.modelo + '"' + (pc.incluir === true ? ' checked' : '') + '> incluir no .zip</label>' : '') + '</div>' : '') +
+        '<button class="btn sec mini dv-peca" data-duvida-peca="' + esc(p.titulo) + '">❓ Dúvida nesta etapa</button>' +
         '<label class="chk"><input type="checkbox" data-feito="' + p.id + '"' + (feito ? ' checked' : '') + '> ' + (p.modelo ? 'pronta e assinada' : 'feito') + '</label>' +
         '</div></div>';
     });
@@ -299,7 +294,8 @@
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.proc) A.entrarProc(b.dataset.proc);
       if (b.id === 'ir-inicio') irInicio();
-      if (b.id === 'ir-duvidas' || b.id === 'ir-duvidas-card') irDuvidas();
+      if (b.id === 'ir-duvidas' || b.id === 'ir-duvidas-card' || b.id === 'dv-fab') irDuvidas();
+      if (b.dataset.duvidaPeca != null) irDuvidas(b.dataset.duvidaPeca);
       if (b.id === 'abrir-mappa-dv') abrirMappa();
       if (b.dataset.aba) mostrarAba(b.dataset.aba);
       if (b.dataset.previa) A.abrirPrevia(b.dataset.previa);
@@ -336,7 +332,7 @@
   }
   function status() { $('#offline-status').textContent = navigator.onLine ? '' : '📴 Sem internet: tudo funciona, exceto IA automática e Google Docs.'; }
   function rota() {
-    if (location.hash === '#duvidas') { irDuvidas(); return; }
+    if (location.hash === '#duvidas') { if (A.estado) irInicio(); irDuvidas(); return; }
     var m = location.hash.match(/^#p\/(\w+)/);
     if (m && A.PROCS[m[1]] && A.PROCS[m[1]].fase === 1 && !A.PROCS[m[1]].externo) { if (!A.estado || A.estado.proc !== m[1]) A.entrarProc(m[1]); }
     else if (A.estado) irInicio();
@@ -348,7 +344,7 @@
     $('#alertas-on').checked = !!A.pref.alertas && 'Notification' in window && Notification.permission === 'granted';
     renderUnidade(); renderCards(''); faixa(); status();
     var m = location.hash.match(/^#p\/(\w+)/), ant = A.procAnterior();
-    if (location.hash === '#duvidas') irDuvidas(); else if (m && A.PROCS[m[1]]) A.entrarProc(m[1]); else if (ant && A.PROCS[ant] && !location.hash) A.entrarProc(ant); else irInicio();
+    if (location.hash === '#duvidas') { irInicio(); irDuvidas(); } else if (m && A.PROCS[m[1]]) A.entrarProc(m[1]); else if (ant && A.PROCS[ant] && !location.hash) A.entrarProc(ant); else irInicio();
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
   });
 })();

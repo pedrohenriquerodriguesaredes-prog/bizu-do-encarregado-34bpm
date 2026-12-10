@@ -74,30 +74,6 @@
     </section>
   </div>
 
-  <!-- ================= DÚVIDAS DO ENCARREGADO ================= -->
-  <div id="tela-duvidas" hidden>
-    <section class="card">
-      <h2>❓ Dúvidas do Encarregado <small id="dv-modo"></small></h2>
-      <p class="muted">Pesquise na base do NJD ou pergunte à IA, que responde usando essa base e cita a legislação. Respostas de apoio: confira sempre no MAPPA anotado e com o NJD.</p>
-      <input id="dv-busca" type="search" placeholder="Pesquisar (ex.: prazo da SAD, silêncio, defensor ad hoc, laudo do PAV)" aria-label="Pesquisar dúvida">
-      <div id="dv-chips" class="chips"></div>
-      <div id="dv-lista" class="dv-lista"></div>
-    </section>
-    <section class="card">
-      <h2>🤖 Pergunte à IA</h2>
-      <div id="dv-config" class="as-config" hidden><p><b>Escolha como usar a IA (gratuito):</b></p>
-        <div class="acoes-linha"><button class="btn mini" data-dv-modo="copiar">Copiar e colar (sem chave)</button><button class="btn sec mini" data-dv-modo="gemini">Minha chave do Gemini</button><button class="btn sec mini" data-dv-modo="navegador">IA do navegador</button></div></div>
-      <div id="dv-conversa" class="as-conversa dv-conversa"></div>
-      <div class="ia-linha"><textarea id="dv-pergunta" rows="3" placeholder="Descreva sua dúvida. Ex.: a testemunha civil não compareceu à oitiva da SAD; como devo proceder?"></textarea><button class="btn" id="dv-perguntar">🤖 Perguntar à IA</button></div>
-      <div id="dv-colar" hidden>
-        <div class="acoes-linha"><a class="btn sec mini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a><a class="btn sec mini" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="btn sec mini" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div>
-        <textarea id="dv-resposta" rows="4" placeholder="Cole aqui a resposta da IA"></textarea>
-        <button class="btn mini" id="dv-processar">Mostrar resposta</button>
-      </div>
-      <div class="acoes-linha"><button class="btn sec mini" id="dv-limpar">Nova conversa</button><button class="btn sec mini" id="abrir-mappa-dv">📘 MAPPA anotado</button></div>
-    </section>
-  </div>
-
   <!-- ================= TELA 2: CONSTRUÇÃO DAS PEÇAS ================= -->
   <div id="tela-proc" hidden>
     <section class="card proc-cab">
@@ -206,6 +182,28 @@
     </div>
   </div>
 </div>
+
+<!-- DÚVIDAS DO ENCARREGADO (painel lateral, abre por cima de qualquer tela) -->
+<button id="dv-fab" class="dv-fab" title="Tirar uma dúvida agora (sem sair da tela)">❓ Dúvida?</button>
+<aside id="tela-duvidas" class="dv-painel" hidden aria-label="Dúvidas do Encarregado">
+  <div class="as-cab"><b>❓ Dúvidas do Encarregado</b><span class="esp"></span><button class="btn sec mini" id="dv-limpar" title="Nova conversa">Nova</button><button class="btn sec mini" id="dv-fechar" aria-label="Fechar">✕</button></div>
+  <p class="muted dv-sub"><span id="dv-onde"></span> · <span id="dv-modo"></span></p>
+  <div id="dv-config" class="as-config" hidden><p><b>Escolha como usar a IA (gratuito):</b></p>
+    <div class="acoes-linha"><button class="btn mini" data-dv-modo="copiar">Copiar e colar (sem chave)</button><button class="btn sec mini" data-dv-modo="gemini">Minha chave do Gemini</button><button class="btn sec mini" data-dv-modo="navegador">IA do navegador</button></div></div>
+  <div class="dv-rolagem">
+    <div id="dv-conversa" class="as-conversa dv-conversa"></div>
+    <div id="dv-colar" hidden>
+      <div class="acoes-linha"><a class="btn sec mini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a><a class="btn sec mini" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="btn sec mini" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div>
+      <textarea id="dv-resposta" rows="4" placeholder="Cole aqui a resposta da IA"></textarea>
+      <button class="btn mini" id="dv-processar">Mostrar resposta</button>
+    </div>
+    <h4 class="dv-tit" id="dv-lista-tit">Respostas prontas do NJD</h4>
+    <div id="dv-chips" class="chips"></div>
+    <div id="dv-lista" class="dv-lista"></div>
+    <p class="muted">Respostas de apoio: confira no <button class="link" id="abrir-mappa-dv">📘 MAPPA anotado</button> e com o NJD.</p>
+  </div>
+  <div class="ia-linha dv-entrada"><textarea id="dv-pergunta" rows="2" placeholder="Escreva do seu jeito. Ex.: a testemunha não veio, e agora?"></textarea><button class="btn" id="dv-perguntar">🤖 Perguntar à IA</button></div>
+</aside>
 
 <!-- ASSISTENTE IA (todas as telas) -->
 <aside id="assistente" class="assistente" hidden aria-label="Assistente IA">

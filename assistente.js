@@ -59,7 +59,8 @@
   }
 
   A.abrirAssistente = function (perguntaInicial) {
-    var p = $('#assistente'); p.hidden = false;
+    if (A.fecharDuvidas && !$('#tela-duvidas').hidden) A.fecharDuvidas();
+    var p = $('#assistente'); p.hidden = false; $('#dv-fab').hidden = true;
     var modo = A.pref.ia;
     $('#as-modo').textContent = { off: 'IA desligada', copiar: 'modo copiar e colar (grátis)', gemini: 'Gemini com sua chave gratuita', navegador: 'IA do navegador' }[modo];
     $('#as-config').hidden = modo !== 'off';
@@ -69,7 +70,7 @@
     if (perguntaInicial) { $('#as-pergunta').value = perguntaInicial; }
     setTimeout(function () { $('#as-pergunta').focus(); }, 50);
   };
-  A.fecharAssistente = function () { $('#assistente').hidden = true; };
+  A.fecharAssistente = function () { $('#assistente').hidden = true; if ($('#tela-duvidas').hidden) $('#dv-fab').hidden = false; };
 
   function enviar(pergunta) {
     pergunta = String(pergunta || $('#as-pergunta').value).trim(); if (!pergunta) return;

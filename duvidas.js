@@ -203,17 +203,19 @@
   };
 
   // ---------------------------------------------------------- tela
-  var historico = [], filtro = 'todos', pend = null;
+  var historico = [], filtro = 'todos', pend = null, peca = '';
   function chips() {
     var usados = {}; A.DUVIDAS.forEach(function (d) { d.t.forEach(function (t) { usados[t] = 1; }); });
     var ops = [['todos', 'Todos'], ['geral', 'Gerais'], ['oitivas', 'Oitivas']].concat(A.ORDEM.filter(function (id) { return usados[id]; }).map(function (id) { return [id, A.PROCS[id].sigla]; }));
     $('#dv-chips').innerHTML = ops.map(function (o) { return '<button class="chip' + (o[0] === filtro ? ' ativo' : '') + '" data-dv-filtro="' + o[0] + '">' + esc(o[1]) + '</button>'; }).join('');
   }
   function lista() {
-    var q = $('#dv-busca').value, r = A.buscarDuvidas(q, filtro);
-    $('#dv-lista').innerHTML = r.length ? r.map(function (x) {
-      return '<details class="dv-item"><summary>' + esc(x.d.p) + '</summary><p>' + esc(x.d.r) + '</p><p class="muted">📚 ' + esc(x.d.b) + '</p></details>';
-    }).join('') : '<p class="muted">Nada encontrado na base. Use <b>Perguntar à IA</b> abaixo.</p>';
+    var q = $('#dv-pergunta').value.trim(), r = A.buscarDuvidas(q, filtro, q ? 6 : 50);
+    $('#dv-chips').hidden = !!q;
+    $('#dv-lista-tit').textContent = q ? 'Pode ser isto (resposta pronta do NJD):' : 'Respostas prontas do NJD';
+    $('#dv-lista').innerHTML = r.length ? r.map(function (x, k) {
+      return '<details class="dv-item"' + (q && k === 0 ? ' open' : '') + '><summary>' + esc(x.d.p) + '</summary><p>' + esc(x.d.r) + '</p><p class="muted">📚 ' + esc(x.d.b) + '</p></details>';
+    }).join('') : '<p class="muted">Nada pronto na base para isso. Toque em <b>🤖 Perguntar à IA</b>.</p>';
   }
   function renderConversa() {
     $('#dv-conversa').innerHTML = historico.map(function (h) {
@@ -244,14 +246,15 @@
   function montarTexto(q, base, interp, mapa) {
     var ctx = base.map(function (d, i) { return '[' + (i + 1) + '] P: ' + d.p + '\nR: ' + d.r + '\nBase: ' + d.b; }).join('\n\n');
     var proc = filtro !== 'todos' && A.PROCS[filtro] ? A.PROCS[filtro] : null, conv = contextoConversa();
-    var texto = (proc ? 'PROCEDIMENTO SELECIONADO: ' + proc.sigla + ' – ' + proc.nome + ' (' + (proc.legislacao || []).join('; ') + ')\n\n' : '') +
+    var texto = (proc ? 'PROCEDIMENTO EM ANDAMENTO: ' + proc.sigla + ' – ' + proc.nome + ' (' + (proc.legislacao || []).join('; ') + ')\n' : '') +
+      (peca ? 'ETAPA/PEÇA EM QUE O ENCARREGADO ESTÁ: ' + peca + '\n' : '') + (proc || peca ? '\n' : '') +
       (conv ? 'CONVERSA ANTERIOR:\n' + conv + '\n\n' : '') +
       (interp ? 'INTERPRETAÇÃO PRÉVIA DA DÚVIDA: ' + interp + '\n\n' : '') +
       'BASE DO NJD (trechos relacionados):\n' + (ctx || '(nenhum trecho relacionado)') + '\n\nDÚVIDA DO ENCARREGADO (como ele escreveu): ' + q;
     return mapa.length ? A.anonimizar(texto, mapa) : texto;
   }
   function perguntar() {
-    var q = $('#dv-pergunta').value.trim() || $('#dv-busca').value.trim();
+    var q = $('#dv-pergunta').value.trim();
     if (!q) { A.toast('Escreva a sua dúvida.'); return; }
     if (A.pref.ia === 'off') { $('#dv-config').hidden = false; A.toast('Escolha um modo de IA (o copiar e colar é grátis e sem chave).', 6000); return; }
     var mapa = A.estado && A.pref.anonimizar ? A.mapaAnonimizacao() : [];
@@ -259,7 +262,7 @@
     // o contexto da conversa ajuda a entender perguntas de continuação ("e se ele não vier de novo?")
     var ultimo = historico.filter(function (h) { return h.role === 'user'; }).slice(-1)[0];
     var extra = ultimo ? ultimo.text : '';
-    historico.push({ role: 'user', text: q }); $('#dv-pergunta').value = ''; renderConversa();
+    historico.push({ role: 'user', text: q }); $('#dv-pergunta').value = ''; renderConversa(); lista();
     if (A.pref.ia === 'copiar') {
       var base = A.buscarDuvidas(q, procF, 8, extra).map(function (x) { return x.d; });
       pend = { mapa: mapa, fontes: base.slice(0, 4).map(function (d) { return d.b; }) };
@@ -283,17 +286,26 @@
           .then(function (r) { historico.push({ role: 'model', text: A.desanonimizar(r, mapa), fontes: base.slice(0, 4).map(function (d) { return d.b; }) }); });
       })
       .catch(function (e) { historico.push({ role: 'model', text: '⚠️ ' + e.message }); })
-      .then(function () { renderConversa(); $('#dv-perguntar').disabled = false; $('#dv-perguntar').textContent = '🤖 Perguntar à IA'; });
+      .then(function () { renderConversa(); rolarFim(); $('#dv-perguntar').disabled = false; $('#dv-perguntar').textContent = '🤖 Perguntar à IA'; });
   }
 
-  A.abrirDuvidas = function (proc) {
-    filtro = proc || filtro;
+  function rolarFim() { var c = $('.dv-rolagem'); if (c) c.scrollTop = 0; }
+  A.fecharDuvidas = function () { $('#tela-duvidas').hidden = true; $('#dv-fab').hidden = false; document.body.classList.remove('dv-aberto'); if (location.hash === '#duvidas') history.replaceState(null, '', '#inicio'); };
+  A.abrirDuvidas = function (proc, etapa) {
+    if (A.fecharAssistente) A.fecharAssistente();
+    filtro = proc && A.PROCS[proc] ? proc : 'todos'; peca = etapa || '';
+    $('#tela-duvidas').hidden = false; $('#dv-fab').hidden = true; document.body.classList.add('dv-aberto');
+    $('#dv-onde').textContent = filtro !== 'todos' ? 'No ' + A.PROCS[filtro].sigla + (peca ? ' · ' + peca : '') : 'Todos os procedimentos';
+    if (peca && !$('#dv-pergunta').value) $('#dv-pergunta').placeholder = 'Sua dúvida sobre "' + peca + '"…';
+    else $('#dv-pergunta').placeholder = 'Escreva do seu jeito. Ex.: a testemunha não veio, e agora?';
+    setTimeout(function () { $('#dv-pergunta').focus(); }, 50);
     $('#dv-modo').textContent = { off: 'IA desligada', copiar: 'IA: copiar e colar (grátis)', gemini: 'IA: Gemini com sua chave', navegador: 'IA do navegador' }[A.pref.ia];
     $('#dv-config').hidden = A.pref.ia !== 'off';
     chips(); lista(); renderConversa();
   };
 
-  document.addEventListener('input', function (e) { if (e.target.id === 'dv-busca') lista(); });
+  var tLista; document.addEventListener('input', function (e) { if (e.target.id === 'dv-pergunta') { clearTimeout(tLista); tLista = setTimeout(lista, 150); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#tela-duvidas').hidden && $('#janela').hidden) A.fecharDuvidas(); });
   document.addEventListener('keydown', function (e) { if (e.target && e.target.id === 'dv-pergunta' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); perguntar(); } });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -308,11 +320,12 @@
       var t = (u ? 'Dúvida: ' + u.text + '\n\n' : '') + 'Resposta: ' + h.text + '\n\n(Bizu do Encarregado – 34º BPM. Confira com o NJD.)';
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { A.toast('Copiado.'); }); }
     if (b.id === 'dv-limpar') { historico = []; renderConversa(); }
+    if (b.id === 'dv-fechar') A.fecharDuvidas();
     if (b.dataset.dvModo) {
       if (!A.pref.ia_termo && !window.confirm('Ao usar a IA, a pergunta vai para o serviço de IA que VOCÊ escolher, conforme os termos dele. Dados pessoais são anonimizados. Concorda?')) return;
       A.pref.ia_termo = true; A.pref.ia = b.dataset.dvModo; A.salvarPref();
       if (b.dataset.dvModo === 'gemini' && !A.chaveIA()) { var k = window.prompt('Cole sua chave gratuita do Gemini (aistudio.google.com/apikey):'); if (k) A.definirChaveIA(k.trim()); }
-      A.abrirDuvidas();
+      A.abrirDuvidas(filtro, peca);
     }
   });
 })();
