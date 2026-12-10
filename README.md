@@ -22,6 +22,8 @@ PADS, PAE, IT, PPA, PAB, PAC, PRU, PAP e PACE ainda não têm guia publicado no 
 
 ## Funções
 
+- **❓ Dúvidas do Encarregado** (`#duvidas`): base pesquisável de perguntas e respostas do NJD, por procedimento, com a base legal, e IA que responde usando essa base
+
 - Escolha do procedimento → abas **Dados · Roteiro e peças · Prazos · Conferência**
 - Peças por pessoa (uma notificação/termo por testemunha, sindicado, entrevistado…)
 - Pré-visualização fiel, edição direta, desfazer, restaurar, Word, Google Docs, .zip, PDF único para o SICOR, roteiro para impressão

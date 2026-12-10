@@ -52,3 +52,16 @@ details.mais summary { cursor: pointer; font-size: 13px; color: var(--azul); fon
 .as-conversa { min-height: 90px; flex: 1 1 auto; }
 .assistente .atalhos { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
 .assistente .atalhos button { flex: 0 0 auto; white-space: nowrap; }
+
+/* Dúvidas do Encarregado */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chip { border: 1px solid var(--borda); background: var(--card); color: var(--txt); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.chip.ativo { background: var(--dourado); color: #111; border-color: var(--dourado); }
+.dv-lista { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; }
+.dv-item { border: 1px solid var(--borda); border-radius: 8px; padding: 8px 12px; background: var(--card); }
+.dv-item summary { cursor: pointer; font-weight: 600; }
+.dv-item p { margin: 6px 0 0; }
+.dv-conversa { max-height: 55vh; border: 1px solid var(--borda); border-radius: 8px; margin-bottom: 8px; }
+#tela-duvidas .ia-linha { display: flex; gap: 8px; align-items: flex-end; }
+#tela-duvidas .ia-linha textarea { flex: 1; }
+.pcard.destaque { width: 100%; min-height: 0; margin: 8px 0 4px; border-color: var(--dourado); background: var(--dourado-cl); }

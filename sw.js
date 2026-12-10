@@ -1,10 +1,10 @@
 /* Service worker: guarda SOMENTE os arquivos do site para funcionar sem internet.
    Nunca guarda dados dos procedimentos nem peças geradas (elas são criadas na memória do navegador). */
-var CACHE = 'bizu34-v2';
+var CACHE = 'bizu34-v3';
 var ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'estilo.css', 'bizu.css',
   'config.js', 'unidades.js', 'folha.js', 'fundamentos.js', 'core.js',
   'procedimentos/disciplinar.js', 'procedimentos/pav.js', 'procedimentos/li_ipm.js', 'procedimentos/anexos.js', 'procedimentos/fase2.js',
-  'docx.js', 'ia.js', 'previa.js', 'recursos.js', 'qr.js', 'audio.js', 'transcrever-worker.js', 'google.js', 'assistente.js', 'app.js',
+  'docx.js', 'ia.js', 'previa.js', 'recursos.js', 'qr.js', 'audio.js', 'transcrever-worker.js', 'google.js', 'assistente.js', 'duvidas.js', 'app.js',
   'pizzip.min.js', 'qrcode.js', 'jsQR.js', 'pdf.min.js', 'pdf.worker.min.js',
   'brasao_34bpm.png', 'escudo_folha.png', 'icon-192.png', 'icon-512.png', 'favicon.png'];
 self.addEventListener('install', function (e) {
