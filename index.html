@@ -1,19 +1,21 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-f34="bizu">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BIZU DO ENCARREGADO - 34º BPM</title>
 <meta name="description" content="Roteiro, prazos, conferência e peças dos procedimentos administrativos e de PJM da PMMG, com pré-visualização e assistente de IA.">
-<meta name="theme-color" content="#2b2a2b">
+<meta name="theme-color" content="#1B1D5C">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://generativelanguage.googleapis.com https://www.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co; frame-src https://accounts.google.com; worker-src 'self' blob:; media-src 'self' blob: mediastream:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://generativelanguage.googleapis.com https://api.anthropic.com https://www.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co; frame-src https://accounts.google.com; worker-src 'self' blob:; media-src 'self' blob: mediastream:">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="bizu.css">
+<link rel="stylesheet" href="ferramentas.css">
+<link rel="stylesheet" href="tema34.css">
 </head>
 <body>
 <header class="topo">
@@ -23,7 +25,12 @@
       <h1>BIZU DO ENCARREGADO - 34º BPM</h1>
       <p id="uni-titulo">Assistente do encarregado de procedimentos administrativos e de Polícia Judiciária Militar</p>
     </div>
-    <span id="proc-label" class="tipo-label" hidden></span>
+    <div class="topo-acoes">
+      <span id="offline-status"></span>
+      <span id="proc-label" class="tipo-label" hidden></span>
+      <button class="btn-topo" id="btn-info" title="Privacidade e avisos">🔒<span class="bt-txt">Sessão protegida</span></button>
+      <button class="f34-btn-ferr" data-f34-ferramentas title="Outras ferramentas do 34º BPM"><span class="f34-grade"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="bt-txt">Ferramentas</span></button>
+    </div>
   </div>
   <nav class="wrap nav" aria-label="Menu">
     <button id="ir-inicio">🏠 Procedimentos</button>
@@ -44,7 +51,6 @@
 <div id="faixa-privacidade" class="faixa"></div>
 
 <main class="wrap">
-  <p class="aviso">Ferramenta de apoio. <b>Não substitui</b> o MAPPA, o CEDM, o CPPM, o MAGEF nem os manuais oficiais da PMMG. Valide sempre com o NJD da Unidade. <span id="offline-status"></span></p>
 
   <!-- ================= TELA 1: ESCOLHA DO PROCEDIMENTO ================= -->
   <div id="tela-inicio">
@@ -56,7 +62,7 @@
     </section>
 
     <section id="sec-unidade" class="card">
-      <h2><span>2</span> Sua Unidade <small>vale para todos os procedimentos · fica salva neste aparelho (dados não sigilosos)</small></h2>
+      <details class="uni-det" id="uni-det"><summary><h2><span>⚙</span> Sua Unidade <small id="uni-resumo">vale para todos os procedimentos · fica salva neste aparelho (dados não sigilosos)</small></h2></summary>
       <form id="form-unidade" autocomplete="off">
         <label>Unidade<select id="uni-sel"></select></label>
         <div class="g3">
@@ -71,11 +77,13 @@
         </div>
         <p class="muted">Prévia do cabeçalho: <b id="previa-cab"></b></p>
       </form>
+      </details>
     </section>
   </div>
 
   <!-- ================= TELA 2: CONSTRUÇÃO DAS PEÇAS ================= -->
   <div id="tela-proc" hidden>
+    <aside class="lateral" id="lateral" aria-label="Andamento do procedimento"></aside>
     <section class="card proc-cab">
       <div class="proc-tit"><span id="proc-icone" class="proc-icone"></span><div><h2 id="proc-nome"></h2><p id="proc-desc" class="muted"></p></div></div>
       <div class="acoes-linha" id="proc-links"></div>
@@ -131,7 +139,11 @@
     </section>
   </div>
 
-  <footer class="rodape">Desenvolvido por <b>Arêdes, Asp 26</b> · BIZU DO ENCARREGADO - 34º BPM · conteúdo de orientação e modelos de referência do <a href="https://www.bizudoencarregado.com.br/in%C3%ADcio" target="_blank" rel="noopener">Bizu do Encarregado</a></footer>
+  <footer class="f34-rodape">
+    <div class="f34-links"><a href="https://apf-34bpm.github.io/doutrina-operacional/#/">📚 Doutrina Operacional</a><a href="https://pedrohenriquerodriguesaredes-prog.github.io/bizu-do-encarregado-34bpm/">⚖️ Bizu do Encarregado</a><a href="https://apf-34bpm.github.io/">🚔 Sistema APF</a><a href="https://34bpm.carrd.co/">🏠 34º BPM</a></div>
+    <b>BIZU DO ENCARREGADO - 34º BPM</b> · Ferramenta de apoio: não substitui o MAPPA, o CEDM, o CPPM nem o MAGEF; valide com o NJD.<br>
+    Conteúdo de orientação e modelos de referência do <a href="https://www.bizudoencarregado.com.br/in%C3%ADcio" target="_blank" rel="noopener">Bizu do Encarregado</a> · Desenvolvido por <b>Arêdes, Asp 26</b>
+  </footer>
 </main>
 
 <!-- PRÉ-VISUALIZAÇÃO -->
@@ -228,6 +240,7 @@
 <div id="impressao" class="so-impressao"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="ferramentas.js"></script>
 <script src="pizzip.min.js"></script>
 <script src="unidades.js"></script>
 <script src="folha.js"></script>

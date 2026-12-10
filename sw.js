@@ -1,7 +1,8 @@
 /* Service worker: guarda SOMENTE os arquivos do site para funcionar sem internet.
    Nunca guarda dados dos procedimentos nem peças geradas (elas são criadas na memória do navegador). */
-var CACHE = 'bizu34-v6';
-var ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'estilo.css', 'bizu.css',
+var CACHE = 'bizu34-v7';
+var ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'estilo.css', 'bizu.css', 'ferramentas.css', 'tema34.css', 'ferramentas.js',
+  'fonts/barlow-condensed-latin-600-normal.woff2', 'fonts/barlow-condensed-latin-700-normal.woff2', 'fonts/inter-latin-400-normal.woff2', 'fonts/inter-latin-600-normal.woff2', 'fonts/inter-latin-700-normal.woff2',
   'config.js', 'unidades.js', 'folha.js', 'fundamentos.js', 'core.js',
   'procedimentos/disciplinar.js', 'procedimentos/pav.js', 'procedimentos/li_ipm.js', 'procedimentos/anexos.js', 'procedimentos/fase2.js',
   'docx.js', 'ia.js', 'previa.js', 'recursos.js', 'qr.js', 'audio.js', 'transcrever-worker.js', 'google.js', 'assistente.js', 'duvidas.js', 'app.js',
