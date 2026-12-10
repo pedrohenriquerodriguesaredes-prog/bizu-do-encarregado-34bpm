@@ -14,7 +14,9 @@
     'Responda em português, de forma objetiva e prática, em tópicos curtos quando ajudar. Cite o dispositivo (artigo, inciso, item) sempre que afirmar ' +
     'uma regra e, se não tiver certeza da redação ou da vigência, diga isso claramente e recomende conferir no MAPPA anotado ou com o NJD. NUNCA invente ' +
     'fatos, números de documentos ou dispositivos. Marcadores como [ENCARREGADO] ou [SINDICADO_1] substituem dados pessoais: use-os como estão. ' +
-    'Quando o usuário pedir um texto de peça, entregue o texto pronto para colar, com lacunas entre ⟦ ⟧ onde faltar dado.';
+    'Quando o usuário pedir um texto de peça, entregue o texto pronto para colar, com lacunas entre ⟦ ⟧ onde faltar dado. ' +
+    'O usuário costuma escrever em linguagem do dia a dia, com gírias, abreviações e erros de digitação: interprete a INTENÇÃO (use o histórico da conversa), ' +
+    'traduza para os termos da doutrina e, se a pergunta for ambígua, diga como entendeu antes de responder. Use primeiro os trechos da BASE DO NJD.';
 
   A.ATALHOS_ASSISTENTE = [
     'Qual é o próximo passo neste procedimento?',
@@ -39,7 +41,8 @@
     var incluir = $('#as-dados') && $('#as-dados').checked && A.estado;
     var mapa = A.estado && A.pref.anonimizar ? A.mapaAnonimizacao() : [];
     var ctx = 'CONTEXTO (tela atual do site): ' + JSON.stringify(incluir ? contextoAtual() : { procedimento: A.proc() ? A.proc().nome : 'nenhum aberto' });
-    var texto = ctx + '\n\nPERGUNTA: ' + pergunta;
+    var base = A.buscarDuvidas ? A.buscarDuvidas(pergunta, A.estado ? A.estado.proc : '', 5).map(function (x, i) { return '[' + (i + 1) + '] P: ' + x.d.p + '\nR: ' + x.d.r + '\nBase: ' + x.d.b; }).join('\n\n') : '';
+    var texto = ctx + (base ? '\n\nBASE DO NJD (trechos relacionados):\n' + base : '') + '\n\nPERGUNTA (como o usuário escreveu): ' + pergunta;
     if (mapa.length) texto = A.anonimizar(texto, mapa);
     return { texto: texto, mapa: mapa };
   }

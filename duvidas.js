@@ -29,6 +29,10 @@
     { p: 'A vítima se sente intimidada com a presença do acusado. O que fazer?', r: 'O acusado se retira e permanece apenas o seu defensor, registrando-se a circunstância no termo.', b: 'MAPPA; CPP art. 217 (subsidiário)', t: ['oitivas'] },
     { p: 'Posso fazer oitiva por videoconferência?', r: 'Sim, nos termos da norma interna que regula a videoconferência, registrando no termo o meio utilizado e a identificação dos participantes.', b: 'ICCPM/BM nº 08/2022', t: ['oitivas'] },
     { p: 'A testemunha não sabe ler ou escrever. Como faço?', r: 'Leia o termo em voz alta e colha a assinatura a rogo, na presença de duas testemunhas, que também assinam.', b: 'MAPPA', t: ['oitivas', 'recl'] },
+    { p: 'A testemunha não compareceu à oitiva. O que fazer?', r: 'Certifique o não comparecimento nos autos e renotifique, com nova data, hora e local (24 horas de antecedência). Militar: o não comparecimento injustificado pode configurar transgressão; comunique ao comandante dele. Civil: não há obrigação de comparecer na via administrativa; esgotadas as tentativas, registre e prossiga com as demais provas.', b: 'MAPPA; Of. Circ. 00855.1.1/2024-CPM', t: ['oitivas', 'sad', 'pcd', 'pad', 'pavl', 'pavo'] },
+    { p: 'O acusado notificado não compareceu à oitiva das testemunhas. Posso fazer a oitiva?', r: 'Sim. Se foi regularmente notificado, a oitiva é realizada e registra-se no termo que o acusado foi notificado e não compareceu. A ausência não impede o ato.', b: 'Of. Circ. 00855.1.1/2024-CPM; MAPPA', t: ['oitivas', 'sad', 'pcd'] },
+    { p: 'O acusado não compareceu ao interrogatório. E agora?', r: 'Certifique a ausência e renotifique com 48 horas. Persistindo a ausência injustificada, registre nos autos e prossiga para a defesa final; o comparecimento é obrigatório, ainda que para ficar em silêncio, e a ausência injustificada pode configurar transgressão.', b: 'Of. Circ. 1.067.1.1/2023-CPM; MAPPA', t: ['oitivas', 'sad', 'pcd', 'pad'] },
+    { p: 'O militar se machucou em serviço. Qual procedimento abrir?', r: 'O acidentado (ou o comandante de fração) comunica o fato pela CAc em até 10 dias úteis; após a inspeção na UAPS e o LDL, o Comandante decide se instaura Atestado de Origem (AO). O AO apura se o acidente ocorreu em serviço e o nexo causal, para amparo.', b: 'Res. 5.213/2022-CG', t: ['ao'] },
     // ---------------- SAD
     { p: 'A defesa prévia na SAD é obrigatória?', r: 'Não, é facultativa. O prazo é de 2 dias úteis a partir do dia útil seguinte à notificação. Se não for apresentada, NÃO se nomeia defensor ad hoc por esse motivo.', b: 'MAPPA art. 289, III', t: ['sad'] },
     { p: 'Qual o prazo da SAD?', r: '30 dias corridos a partir do recebimento dos autos pelo sindicante, prorrogáveis por mais 10, observados eventuais sobrestamentos.', b: 'MAPPA art. 273', t: ['sad'] },
@@ -75,18 +79,126 @@
     { p: 'O voto vencido no CEDMU precisa ser justificado?', r: 'Sim. Se o parecer for por maioria, o voto vencido deve ser justificado na ata.', b: 'MAPPA (modelo de ata do CEDMU)', t: ['cedmu'] }
   ];
 
+  // ---------------------------------------------------------- entendimento da dúvida (sem IA): normalização, radicais,
+  // sinônimos e linguagem do dia a dia, abreviações e tolerância a erros de digitação
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' '); }
-  var STOP = { de: 1, da: 1, do: 1, das: 1, dos: 1, a: 1, o: 1, e: 1, em: 1, no: 1, na: 1, para: 1, por: 1, com: 1, um: 1, uma: 1, que: 1, qual: 1, como: 1, se: 1, os: 1, as: 1, eu: 1, posso: 1, devo: 1, faco: 1, e: 1, ou: 1, ao: 1, pelo: 1, pela: 1 };
-  function tokens(s) { return norm(s).split(/\s+/).filter(function (w) { return w.length > 2 && !STOP[w]; }); }
-  A.buscarDuvidas = function (q, proc, n) {
-    var tq = tokens(q);
+  var STOP = {};
+  ('de da do das dos a o e em no na nos nas para pra pro por com um uma uns umas que qual quais como se os as eu ele ela eles me meu minha ' +
+   'posso devo faco fazer ou ao aos pelo pela pelos pelas tem ter tenho esta estou isso esse essa este esta aqui ai la quando onde porque ' +
+   'sobre mais muito ja nao sim seu sua quem foi era ser sao vai vou preciso precisa sei saber gostaria queria favor duvida pergunta caso agora q p pra pro vc voce cara ai entao tipo fica ficou hora quanto quantos quanta quantas tenho temos fazer faz feito').split(' ').forEach(function (w) { STOP[w] = 1; });
+  function stem(w) {
+    if (w.length <= 4) return w;
+    var r = [['coes', 'cao'], ['soes', 'sao'], ['oes', 'ao'], ['aes', 'ao'], ['ais', 'al'], ['eis', 'el'], ['ois', 'ol'], ['izes', 'iz'], ['res', 'r'], ['mente', ''],
+      ['ando', ''], ['endo', ''], ['indo', ''], ['aram', ''], ['eram', ''], ['iram', ''], ['ados', ''], ['idos', ''], ['adas', ''], ['idas', ''],
+      ['ado', ''], ['ido', ''], ['ada', ''], ['ida', ''], ['ou', ''], ['eu', ''], ['iu', ''], ['ar', ''], ['er', ''], ['ir', ''], ['as', 'a'], ['os', 'o'], ['es', 'e'], ['s', '']];
+    for (var i = 0; i < r.length; i++) { var s = r[i][0]; if (w.length - s.length >= 4 && w.slice(-s.length) === s) return w.slice(0, -s.length) + r[i][1]; }
+    return w;
+  }
+  /* Cada linha: termos equivalentes (doutrina + linguagem do dia a dia + abreviações). */
+  var GRUPOS = [
+    'faltar falta faltou ausente ausencia compareceu compareceu veio sumiu furou apareceu comparecimento comparecer',
+    'depor depoimento declarar declaracao',
+    'notificar notificacao intimar intimacao chamar convocar convocacao avisar aviso ciencia cientificar mandar papel',
+    'testemunha depoente depoimento testemunhar',
+    'oitiva ouvir ouvida escutar inquirir inquiricao tomar depoimento pegar depoimento colher depoimento audicao termo',
+    'interrogatorio interrogar perguntas ao acusado ouvir o acusado',
+    'acusado sindicado comunicado investigado indiciado processado militar acusado o cara o policial',
+    'vitima ofendido reclamante denunciante queixoso',
+    'defensor advogado adv ad hoc defesa procurador',
+    'silencio calado ficar calado nao responder nao falar recusa responder',
+    'prazo tempo vence vencimento venceu estourou estorou expirou limite',
+    'prorrogar prorrogacao estender mais prazo dilatar',
+    'sobrestar sobrestamento suspender suspensao parar paralisar congelar',
+    'util uteis dia util dias uteis',
+    'corrido corridos dias corridos',
+    'viatura vtr carro veiculo patrulha',
+    'acidente batida bateu colisao abalroamento sinistro capotamento avaria dano amassado arranhao',
+    'laudo pericia perito periciar',
+    'orcamento orcamentos conserto reparo valor custo',
+    'ressarcir ressarcimento pagar indenizar reembolso cobrar cobranca',
+    'tav vista abertura de vista termo de abertura de vista',
+    'red razoes escritas defesa final alegacoes finais',
+    'defesa previa alegacoes de defesa defesa inicial',
+    'portaria despacho instauracao abrir instaurar',
+    'relatorio relatorio final conclusao parecer',
+    'remessa remeter enviar encaminhar oficio de remessa entregar',
+    'juntada juntar anexar anexo incluir documento doc docs',
+    'folha folhas fls numerar numeracao paginas pagina',
+    'assinar assinatura rogo nao sabe ler analfabeto',
+    'revelia revel nao apresentou defesa',
+    'tipificar tipificacao enquadrar enquadramento capitular capitulacao artigo inciso',
+    'transgressao falta disciplinar infracao disciplinar',
+    'crime militar delito',
+    'sad sindicancia sindicante',
+    'pcd comunicacao cd',
+    'pad cpad comissao demissao demissorio',
+    'pads sumario',
+    'ipm inquerito inquerito policial militar',
+    'ipd desercao desertor desertar deserto abandonou consuma consumacao',
+    'li levantamento inicial levantamento',
+    'rip investigacao preliminar relatorio de investigacao',
+    'ao atestado de origem acidente em servico machucou machucado lesao ferido ferimento lesionado cac ldl',
+    'cedmu conselho de etica',
+    'pav procedimento de viatura',
+    'mais antigo superior hierarquia precedencia antiguidade impedimento',
+    'video gravacao audio print foto imagem camera digital hash',
+    'pa painel administrativo intranet mensagem'
+  ].map(function (g) { return norm(g).split(/\s+/).filter(function (w) { return w.length > 1 && (!STOP[w] || A.PROCS[w]); }).map(function (w) { return A.PROCS[w] ? w : stem(w); }); });
+  var IDX = {}; GRUPOS.forEach(function (g, i) { g.forEach(function (w) { (IDX[w] = IDX[w] || []).push(i); }); });
+  var VOCAB = null;
+  function vocab() {
+    if (VOCAB) return VOCAB; VOCAB = {};
+    A.DUVIDAS.forEach(function (d) { norm(d.p + ' ' + d.r).split(/\s+/).forEach(function (w) { if (w.length > 3) VOCAB[stem(w)] = 1; }); });
+    Object.keys(IDX).forEach(function (w) { VOCAB[w] = 1; });
+    return VOCAB;
+  }
+  function lev(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var p = []; for (var j = 0; j <= b.length; j++) p[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      var c = [i], mn = i;
+      for (var k = 1; k <= b.length; k++) { c[k] = Math.min(p[k] + 1, c[k - 1] + 1, p[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)); if (c[k] < mn) mn = c[k]; }
+      if (mn > max) return max + 1; p = c;
+    }
+    return p[b.length];
+  }
+  function corrigir(w) {
+    var v = vocab(); if (v[w] || w.length < 5) return w;
+    var max = w.length >= 8 ? 2 : 1, best = w, bd = max + 1;
+    Object.keys(v).forEach(function (x) { var d = lev(w, x, max); if (d < bd) { bd = d; best = x; } });
+    return best;
+  }
+  /* Termos da pergunta → radicais corrigidos + equivalentes */
+  function entender(q) {
+    var base = norm(q).split(/\s+/).filter(function (w) { return w.length > 1 && !STOP[w]; }).map(stem).map(corrigir);
+    var exp = {};
+    base.forEach(function (w) { exp[w] = 2; (IDX[w] || []).forEach(function (gi) { GRUPOS[gi].forEach(function (x) { if (!exp[x]) exp[x] = 1; }); }); });
+    // expressões de duas palavras ("nao veio", "dia util")
+    var t = norm(q).split(/\s+/);
+    for (var i = 0; i < t.length - 1; i++) { var bi = stem(t[i]) + ' ' + stem(t[i + 1]); GRUPOS.forEach(function (g) { if (g.join(' ').indexOf(bi) >= 0) g.forEach(function (x) { if (!exp[x]) exp[x] = 1; }); }); }
+    return exp;
+  }
+  A.entenderDuvida = entender;
+  function radicais(s) { var o = {}; norm(s).split(/\s+/).forEach(function (w) { if (w.length > 1 && !STOP[w]) o[stem(w)] = 1; }); return o; }
+  var CACHE_R = null;
+  var DF = null;
+  A.buscarDuvidas = function (q, proc, n, extras) {
+    var exp = entender(q + ' ' + (extras || '')), termos = Object.keys(exp), temQ = termos.length > 0;
+    if (!CACHE_R) {
+      CACHE_R = A.DUVIDAS.map(function (d) { var t = radicais(d.p + ' ' + d.r + ' ' + d.b); d.t.forEach(function (x) { t[x] = 1; }); return { p: radicais(d.p), t: t }; });
+      DF = {}; CACHE_R.forEach(function (R) { Object.keys(R.t).forEach(function (w) { DF[w] = (DF[w] || 0) + 1; }); });
+    }
+    var N = A.DUVIDAS.length;
+    function idf(w) { return Math.log(1 + N / (1 + (DF[w] || 0))); }
     return A.DUVIDAS.map(function (d, i) {
-      var txt = norm(d.p + ' ' + d.r + ' ' + d.b + ' ' + d.t.join(' ')), tp = norm(d.p), s = 0;
-      tq.forEach(function (w) { if (txt.indexOf(w) >= 0) s += 1; if (tp.indexOf(w) >= 0) s += 1.5; });
-      if (proc && d.t.indexOf(proc) >= 0) s += tq.length ? 1.5 : 1;
+      var R = CACHE_R[i], s = 0;
+      termos.forEach(function (w) { var peso = exp[w] * idf(w); if (R.t[w]) s += peso * 0.8; if (R.p[w]) s += peso * 1.2; });
+      if (proc && proc !== 'todos' && d.t.indexOf(proc) >= 0) s += temQ ? 1.5 : 1;
       if (proc && proc !== 'todos' && d.t.indexOf(proc) < 0 && d.t.indexOf('geral') < 0 && d.t.indexOf('oitivas') < 0) s -= 2;
+      // procedimento citado na própria pergunta
+      d.t.forEach(function (t) { if (exp[t]) s += 1.5; });
       return { d: d, i: i, s: s };
-    }).filter(function (x) { return tq.length ? x.s > 0.9 : (!proc || proc === 'todos' || x.d.t.indexOf(proc) >= 0); })
+    }).filter(function (x) { return temQ ? x.s >= 3 : (!proc || proc === 'todos' || x.d.t.indexOf(proc) >= 0); })
       .sort(function (a, b) { return b.s - a.s; }).slice(0, n || 50);
   };
 
@@ -112,37 +224,64 @@
   }
   A.formatarIA = function (t) { return esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/^#+\s*(.+)$/gm, '<b>$1</b>').replace(/^\s*[-*]\s+/gm, '• ').replace(/\n/g, '<br>'); };
 
-  var SISTEMA = 'Você é o "Tira-dúvidas do Encarregado" do Núcleo de Justiça e Disciplina do 34º BPM (PMMG). Responda dúvidas de encarregados, sindicantes, ' +
+  var SISTEMA = 'Você é o "Tira-dúvidas do Encarregado" do Núcleo de Justiça e Disciplina do 34º BPM (PMMG). Responde dúvidas de encarregados, sindicantes, ' +
     'presidentes de CPAD e escrivães sobre procedimentos administrativos e de Polícia Judiciária Militar (MAPPA – Res. Conj. 4.220/2012; CEDM – Lei 14.310/2002; ' +
     'CPPM; CPM; MAGEF – Res. 5.142/2021; Res. 5.213/2022-CG; Manual de PJM BEPM 09/2024; ICCPM/BM; Ofícios Circulares da CPM). ' +
-    'Use PRIMEIRO os trechos da BASE DO NJD fornecidos; complemente com seu conhecimento apenas se tiver segurança. Responda em português, direto ao ponto: ' +
-    '1) resposta objetiva; 2) passo a passo, se couber; 3) "Base legal:" com os dispositivos. Se não tiver certeza de um artigo, prazo ou da vigência, diga claramente ' +
-    'e recomende conferir no MAPPA anotado ou com o NJD. Nunca invente dispositivos, números ou prazos. Não peça nem repita dados pessoais.';
+    'O usuário costuma escrever na linguagem do dia a dia, com gírias, abreviações (vtr, cd, tav, red), erros de digitação e sem os termos técnicos ' +
+    '(ex.: "o cara não veio depor" = testemunha que não compareceu à oitiva; "bateu a vtr" = acidente com viatura; "o prazo estourou" = prazo vencido; ' +
+    '"posso pôr advogado?" = constituição de defensor). Interprete a INTENÇÃO, não as palavras literais, usando também o contexto da conversa anterior. ' +
+    'Formato da resposta: 1) "Entendi que você quer saber:" + a dúvida reescrita em termos técnicos (uma linha); se houver mais de uma leitura possível, ' +
+    'diga qual adotou e, ao final, pergunte se era isso; 2) resposta objetiva; 3) passo a passo, se couber; 4) "Base legal:" com os dispositivos. ' +
+    'Use PRIMEIRO os trechos da BASE DO NJD fornecidos; complemente com seu conhecimento só se tiver segurança. Se não tiver certeza de um artigo, prazo ou ' +
+    'da vigência, diga claramente e recomende conferir no MAPPA anotado ou com o NJD. Nunca invente dispositivos, números ou prazos. Não peça nem repita dados pessoais.';
+  var SISTEMA_INTERPRETA = 'Você interpreta dúvidas de policiais militares sobre procedimentos administrativos e de PJM da PMMG, escritas em linguagem comum. ' +
+    'Reescreva a dúvida em termos técnicos da doutrina (MAPPA, CEDM, CPPM, MAGEF) e extraia palavras-chave técnicas. Responda SOMENTE com JSON: ' +
+    '{"entendimento":"dúvida reescrita em termos técnicos","termos":["palavra-chave técnica", "..."],"procedimento":"sigla ou vazio","ambigua":false}';
 
+  function contextoConversa() {
+    return historico.slice(-4).map(function (h) { return (h.role === 'user' ? 'Usuário: ' : 'Resposta anterior: ') + String(h.text).slice(0, 600); }).join('\n');
+  }
+  function montarTexto(q, base, interp, mapa) {
+    var ctx = base.map(function (d, i) { return '[' + (i + 1) + '] P: ' + d.p + '\nR: ' + d.r + '\nBase: ' + d.b; }).join('\n\n');
+    var proc = filtro !== 'todos' && A.PROCS[filtro] ? A.PROCS[filtro] : null, conv = contextoConversa();
+    var texto = (proc ? 'PROCEDIMENTO SELECIONADO: ' + proc.sigla + ' – ' + proc.nome + ' (' + (proc.legislacao || []).join('; ') + ')\n\n' : '') +
+      (conv ? 'CONVERSA ANTERIOR:\n' + conv + '\n\n' : '') +
+      (interp ? 'INTERPRETAÇÃO PRÉVIA DA DÚVIDA: ' + interp + '\n\n' : '') +
+      'BASE DO NJD (trechos relacionados):\n' + (ctx || '(nenhum trecho relacionado)') + '\n\nDÚVIDA DO ENCARREGADO (como ele escreveu): ' + q;
+    return mapa.length ? A.anonimizar(texto, mapa) : texto;
+  }
   function perguntar() {
     var q = $('#dv-pergunta').value.trim() || $('#dv-busca').value.trim();
     if (!q) { A.toast('Escreva a sua dúvida.'); return; }
     if (A.pref.ia === 'off') { $('#dv-config').hidden = false; A.toast('Escolha um modo de IA (o copiar e colar é grátis e sem chave).', 6000); return; }
-    var base = A.buscarDuvidas(q, filtro === 'todos' ? '' : filtro, 6).map(function (x) { return x.d; });
-    var ctx = base.map(function (d, i) { return '[' + (i + 1) + '] P: ' + d.p + '\nR: ' + d.r + '\nBase: ' + d.b; }).join('\n\n');
-    var proc = filtro !== 'todos' && A.PROCS[filtro] ? A.PROCS[filtro] : null;
-    var texto = (proc ? 'PROCEDIMENTO: ' + proc.sigla + ' – ' + proc.nome + ' (' + (proc.legislacao || []).join('; ') + ')\n\n' : '') +
-      'BASE DO NJD (trechos relacionados):\n' + (ctx || '(nenhum trecho relacionado)') + '\n\nDÚVIDA DO ENCARREGADO: ' + q;
     var mapa = A.estado && A.pref.anonimizar ? A.mapaAnonimizacao() : [];
-    if (mapa.length) texto = A.anonimizar(texto, mapa);
+    var procF = filtro === 'todos' ? '' : filtro;
+    // o contexto da conversa ajuda a entender perguntas de continuação ("e se ele não vier de novo?")
+    var ultimo = historico.filter(function (h) { return h.role === 'user'; }).slice(-1)[0];
+    var extra = ultimo ? ultimo.text : '';
     historico.push({ role: 'user', text: q }); $('#dv-pergunta').value = ''; renderConversa();
-    var fontes = base.slice(0, 4).map(function (d) { return d.b; });
     if (A.pref.ia === 'copiar') {
-      pend = { mapa: mapa, fontes: fontes };
-      var txt = 'INSTRUÇÕES:\n' + SISTEMA + '\n\n' + texto;
+      var base = A.buscarDuvidas(q, procF, 8, extra).map(function (x) { return x.d; });
+      pend = { mapa: mapa, fontes: base.slice(0, 4).map(function (d) { return d.b; }) };
+      var txt = 'INSTRUÇÕES:\n' + SISTEMA + '\n\n' + montarTexto(q, base, '', mapa);
       $('#dv-colar').hidden = false;
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { A.toast('Pergunta copiada. Cole no Gemini, ChatGPT ou Claude e traga a resposta.', 6000); })
         .catch(function () { $('#dv-resposta').value = txt; A.toast('Copie o texto da caixa, cole na IA e substitua pela resposta.', 6000); });
       return;
     }
-    $('#dv-perguntar').disabled = true; $('#dv-perguntar').textContent = 'Pensando…';
-    A.chamarIA({ sistema: SISTEMA, usuario: texto, json: false, mapa: mapa })
-      .then(function (t) { historico.push({ role: 'model', text: A.desanonimizar(t, mapa), fontes: fontes }); })
+    $('#dv-perguntar').disabled = true; $('#dv-perguntar').textContent = 'Entendendo a dúvida…';
+    var qa = mapa.length ? A.anonimizar(q, mapa) : q, conv = contextoConversa();
+    A.chamarIA({ sistema: SISTEMA_INTERPRETA, usuario: (conv ? 'CONVERSA ANTERIOR:\n' + (mapa.length ? A.anonimizar(conv, mapa) : conv) + '\n\n' : '') + 'DÚVIDA: ' + qa, json: true, mapa: mapa })
+      .then(function (t) { try { return JSON.parse(String(t).replace(/^```(json)?|```$/g, '').trim()); } catch (e) { return null; } }, function () { return null; })
+      .then(function (it) {
+        var interp = it && it.entendimento ? it.entendimento : '', termos = it && it.termos ? it.termos.join(' ') : '';
+        var proc2 = procF || (it && it.procedimento ? String(it.procedimento).toLowerCase().replace(/[^a-z]/g, '') : '');
+        if (proc2 && !A.PROCS[proc2]) proc2 = procF;
+        var base = A.buscarDuvidas(q, proc2, 8, interp + ' ' + termos + ' ' + extra).map(function (x) { return x.d; });
+        $('#dv-perguntar').textContent = 'Respondendo…';
+        return A.chamarIA({ sistema: SISTEMA, usuario: montarTexto(q, base, interp, mapa), json: false, mapa: mapa })
+          .then(function (r) { historico.push({ role: 'model', text: A.desanonimizar(r, mapa), fontes: base.slice(0, 4).map(function (d) { return d.b; }) }); });
+      })
       .catch(function (e) { historico.push({ role: 'model', text: '⚠️ ' + e.message }); })
       .then(function () { renderConversa(); $('#dv-perguntar').disabled = false; $('#dv-perguntar').textContent = '🤖 Perguntar à IA'; });
   }

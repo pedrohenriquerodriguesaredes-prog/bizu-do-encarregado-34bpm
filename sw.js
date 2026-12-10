@@ -1,6 +1,6 @@
 /* Service worker: guarda SOMENTE os arquivos do site para funcionar sem internet.
    Nunca guarda dados dos procedimentos nem peças geradas (elas são criadas na memória do navegador). */
-var CACHE = 'bizu34-v3';
+var CACHE = 'bizu34-v4';
 var ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'estilo.css', 'bizu.css',
   'config.js', 'unidades.js', 'folha.js', 'fundamentos.js', 'core.js',
   'procedimentos/disciplinar.js', 'procedimentos/pav.js', 'procedimentos/li_ipm.js', 'procedimentos/anexos.js', 'procedimentos/fase2.js',
