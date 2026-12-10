@@ -126,7 +126,7 @@
   A.proc = function () { return A.PROCS[A.estado && A.estado.proc] || null; };
 
   // ------------------------------------------------------------ armazenamento com privacidade
-  var PRE = 'bizu34-', K_UNI = PRE + 'unidade', K_PREF = PRE + 'pref', K_CHAVE = PRE + 'chave-ia', K_ATUAL = PRE + 'atual';
+  var PRE = 'bizu34-', K_UNI = PRE + 'unidade', K_PREF = PRE + 'pref', K_CHAVE = PRE + 'chave-ia', K_CLAUDE = PRE + 'chave-claude', K_ATUAL = PRE + 'atual';
   function kProc(id) { return PRE + 'proc-' + id; }
   var LIMITE_H = 72;
   function ler(store, k) { try { return JSON.parse(store.getItem(k) || 'null'); } catch (e) { return null; } }
@@ -138,7 +138,7 @@
     p.grupos.forEach(function (gr) { if (gr.lista) { g[gr.k] = []; for (var i = 0; i < (gr.min || 1); i++) g[gr.k].push({}); } else g[gr.k] = {}; });
     return { versao_schema: 1, proc: procId, dados: Object.assign({}, p.padrao || {}), grupos: g, pecas: {}, feitos: {}, barema: {}, alertas: {}, atualizado: Date.now() };
   };
-  A.pref = Object.assign({ persistir: false, ia: 'off', ia_termo: false, anonimizar: true, gemini_modelo: 'gemini-flash-latest',
+  A.pref = Object.assign({ persistir: false, ia: 'off', ia_termo: false, anonimizar: true, gemini_modelo: 'gemini-flash-latest', claude_modelo: 'claude-sonnet-5-5', ia_colar: 'gemini',
     abrir_em: 'perguntar', incluir_orientacoes: false, alertas: false, google_client_id: '' }, ler(localStorage, K_PREF) || {});
   A.salvarPref = function () { gravar(localStorage, K_PREF, A.pref); };
   function store() { return A.pref.persistir ? localStorage : sessionStorage; }
@@ -165,11 +165,14 @@
     A.pref.persistir = !!on; A.salvarPref();
     tudo.forEach(function (x) { if (x[1]) gravar(store(), kProc(x[0]), x[1]); });
     var ch = A.chaveIA(); apagar(K_CHAVE); if (ch) A.definirChaveIA(ch);
+    var cc = A.chaveClaude(); apagar(K_CLAUDE); if (cc) A.definirChaveClaude(cc);
   };
   A.apagarProc = function () { apagar(kProc(A.estado.proc)); A.estado = A.novoEstado(A.estado.proc); };
-  A.apagarTudo = function () { A.ORDEM.forEach(function (id) { apagar(kProc(id)); }); [K_UNI, K_PREF, K_CHAVE, K_ATUAL].forEach(apagar); };
+  A.apagarTudo = function () { A.ORDEM.forEach(function (id) { apagar(kProc(id)); }); [K_UNI, K_PREF, K_CHAVE, K_CLAUDE, K_ATUAL].forEach(apagar); };
   A.chaveIA = function () { try { return store().getItem(K_CHAVE) || ''; } catch (e) { return ''; } };
   A.definirChaveIA = function (v) { try { if (v) store().setItem(K_CHAVE, v); else apagar(K_CHAVE); } catch (e) { /* ignora */ } };
+  A.chaveClaude = function () { try { return store().getItem(K_CLAUDE) || ''; } catch (e) { return ''; } };
+  A.definirChaveClaude = function (v) { try { if (v) store().setItem(K_CLAUDE, v); else apagar(K_CLAUDE); } catch (e) { /* ignora */ } };
 
   // ------------------------------------------------------------ contexto (dados -> campos dos modelos)
   function up(s) { return String(s || '').trim().replace(/\s+/g, ' ').toUpperCase(); }

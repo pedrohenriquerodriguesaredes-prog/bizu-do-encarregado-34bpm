@@ -87,3 +87,7 @@ button.link { background: none; border: 0; padding: 0; color: inherit; text-deco
 @media (max-width: 600px) { .dv-painel { top: auto; height: 88vh; border-left: 0; border-top: 3px solid var(--dourado); border-radius: 14px 14px 0 0; }
   .dv-fab { padding: 10px 14px; font-size: 15px; } }
 @media print { .dv-painel, .dv-fab { display: none !important; } }
+
+/* seletor de IA */
+.ia-linha-sel { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; margin: 0; }
+.ia-sel { flex: 1; padding: 5px 8px; font-size: 13px; border-radius: 8px; border: 1px solid var(--dourado); background: var(--card); min-width: 0; }

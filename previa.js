@@ -80,7 +80,9 @@
   function prepararIA() {
     var modo = A.pref.ia;
     $('#pv-ia').hidden = false;
-    var nomes = { off: 'desligada (ative em ⚙️ Configurações)', copiar: 'modo copiar e colar (grátis)', gemini: 'Gemini com sua chave gratuita', navegador: 'IA do navegador (experimental)' };
+    var nomes = { off: 'desligada (ative em ⚙️ Configurações)', copiar: 'modo copiar e colar (grátis)', gemini: 'Gemini com sua chave gratuita', claude: 'Claude com sua chave da API', navegador: 'IA do navegador (experimental)' };
+    if (modo === 'copiar') nomes.copiar = 'copiar e colar no ' + ({ gemini: 'Gemini', chatgpt: 'ChatGPT', claude: 'Claude' }[A.pref.ia_colar] || 'Gemini');
+    A.atualizarSeletoresIA();
     $('#ia-modo-txt').textContent = '· ' + nomes[modo];
     var on = modo !== 'off';
     $('#ia-atalhos').innerHTML = on ? A.IA_ATALHOS.map(function (a) { return '<button data-atalho="' + esc(a) + '">' + esc(a) + '</button>'; }).join('') : '';

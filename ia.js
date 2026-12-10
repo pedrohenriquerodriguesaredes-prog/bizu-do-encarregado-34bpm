@@ -1,5 +1,6 @@
 /* Assistente de IA: 100% gratuito e opcional. Sem servidor do site no caminho.
-   Modos: 'off' | 'copiar' (copiar e colar em IA gratuita) | 'gemini' (chave gratuita do próprio usuário) | 'navegador' (IA do Chrome, experimental) */
+   Modos: 'off' | 'copiar' (copiar e colar; IA preferida em pref.ia_colar) | 'gemini' (chave gratuita do próprio usuário) |
+   'claude' (chave da API da Anthropic, paga por uso) | 'navegador' (IA do Chrome, experimental) */
 (function () {
   'use strict';
   var A = window.APF;
@@ -90,6 +91,7 @@
   // ---------------------------------------------------------- provedores
   A.chamarIA = function (cmd) {
     if (A.pref.ia === 'gemini') return chamarGemini(cmd);
+    if (A.pref.ia === 'claude') return chamarClaude(cmd);
     if (A.pref.ia === 'navegador') return chamarNavegador(cmd);
     return Promise.reject(new Error('Modo copiar e colar: use os botões abaixo.'));
   };
@@ -116,6 +118,85 @@
       return t;
     });
   }
+  function chamarClaude(cmd) {
+    var chave = A.chaveClaude();
+    if (!chave) return Promise.reject(new Error('Informe a chave da API do Claude (console.anthropic.com) no seletor de IA ou em Configurações.'));
+    // histórico no formato do Gemini -> formato do Claude (papéis alternados, começando pelo usuário)
+    var msgs = [];
+    (cmd.historico || [{ role: 'user', parts: [{ text: cmd.usuario }] }]).forEach(function (h) {
+      var role = h.role === 'model' ? 'assistant' : 'user', t = (h.parts || []).map(function (p) { return p.text || ''; }).join('');
+      if (!t) return;
+      if (msgs.length && msgs[msgs.length - 1].role === role) msgs[msgs.length - 1].content += '\n\n' + t; else msgs.push({ role: role, content: t });
+    });
+    while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+    var sistema = cmd.sistema + (cmd.json === false ? '' : '\n\nResponda SOMENTE com um objeto JSON válido, sem nenhum texto antes ou depois.');
+    return fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', referrerPolicy: 'no-referrer',
+      headers: { 'content-type': 'application/json', 'x-api-key': chave, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: A.pref.claude_modelo || 'claude-sonnet-5-5', max_tokens: 4096, temperature: cmd.json === false ? 0.3 : 0.2, system: sistema, messages: msgs })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        var msg = j && j.error && j.error.message ? ' (' + j.error.message + ')' : '';
+        if (r.status === 401) throw new Error('Chave do Claude recusada. Confira no seletor de IA ou em Configurações.');
+        if (r.status === 429) throw new Error('Limite de uso do Claude atingido. Tente mais tarde ou troque de IA no seletor.');
+        if (r.status === 400 && /credit/i.test(msg)) throw new Error('Sem créditos na conta da API do Claude. Adicione créditos em console.anthropic.com ou troque de IA.');
+        if (!r.ok) throw new Error('Erro ' + r.status + ' ao chamar o Claude' + msg + '.');
+        var t = (j.content || []).filter(function (c) { return c.type === 'text'; }).map(function (c) { return c.text; }).join('');
+        if (!t) throw new Error('O Claude não devolveu texto.');
+        return t;
+      });
+    });
+  }
+
+  // ---------------------------------------------------------- seletor de IA (Dúvidas, Assistente, peças)
+  var LINKS = { gemini: ['Gemini', 'https://gemini.google.com/app'], chatgpt: ['ChatGPT', 'https://chatgpt.com/'], claude: ['Claude', 'https://claude.ai/new'] };
+  A.OPCOES_IA = [
+    ['gemini', '✨ Gemini (automático, grátis)'], ['claude', '🟠 Claude (automático, chave paga)'],
+    ['copiar:claude', '📋 Copiar e colar no Claude'], ['copiar:gemini', '📋 Copiar e colar no Gemini'], ['copiar:chatgpt', '📋 Copiar e colar no ChatGPT'],
+    ['navegador', '🧪 IA do navegador'], ['off', '⛔ IA desligada']];
+  A.valorIA = function () { return A.pref.ia === 'copiar' ? 'copiar:' + (A.pref.ia_colar || 'gemini') : A.pref.ia; };
+  A.nomeIA = function () { var v = A.valorIA(), o = A.OPCOES_IA.filter(function (x) { return x[0] === v; })[0]; return o ? o[1].replace(/^\S+\s/, '') : v; };
+  A.htmlSeletorIA = function () {
+    return '<select class="ia-sel" aria-label="Escolher a IA" title="Trocar de IA">' + A.OPCOES_IA.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select>';
+  };
+  A.htmlLinksIA = function (cls, pre) {
+    var pref = A.pref.ia_colar || 'gemini', ordem = [pref].concat(['gemini', 'chatgpt', 'claude'].filter(function (k) { return k !== pref; }));
+    return ordem.map(function (k, i) { return '<a class="' + (i === 0 ? cls.replace(/\bsec\b/, '') : cls) + '" href="' + LINKS[k][1] + '" target="_blank" rel="noopener">' + (pre || '') + LINKS[k][0] + '</a>'; }).join('');
+  };
+  A.atualizarSeletoresIA = function () {
+    var v = A.valorIA();
+    Array.prototype.forEach.call(document.querySelectorAll('.ia-sel'), function (s) { s.value = v; });
+    Array.prototype.forEach.call(document.querySelectorAll('.ia-links'), function (d) { d.innerHTML = A.htmlLinksIA(d.dataset.cls || 'btn sec mini', d.dataset.pre || ''); });
+  };
+  A.trocarIA = function (v) {
+    var modo = v.split(':')[0], alvo = v.split(':')[1];
+    if (modo !== 'off' && !A.pref.ia_termo && !window.confirm('Ao usar a IA, o texto vai para o serviço de IA que VOCÊ escolher, conforme os termos dele. Nomes, números, REDS, CPF e RG são anonimizados antes do envio. Concorda?')) return false;
+    if (modo === 'gemini' && !A.chaveIA()) {
+      var k = window.prompt('Cole sua chave GRATUITA do Gemini (crie em aistudio.google.com/apikey):');
+      if (!k) { A.toast('Sem a chave, o Gemini automático não funciona. Você pode usar "Copiar e colar no Gemini".', 6000); return false; }
+      A.definirChaveIA(k.trim());
+    }
+    if (modo === 'claude' && !A.chaveClaude()) {
+      var c = window.prompt('Cole a chave da API do Claude (crie em console.anthropic.com → API Keys).\nAtenção: a API do Claude é PAGA por uso (créditos na conta). Sem créditos, use "Copiar e colar no Claude", que é grátis.');
+      if (!c) { A.toast('Sem a chave, use "Copiar e colar no Claude" (grátis).', 6000); return false; }
+      A.definirChaveClaude(c.trim());
+    }
+    if (modo !== 'off') A.pref.ia_termo = true;
+    A.pref.ia = modo; if (alvo) A.pref.ia_colar = alvo; A.salvarPref();
+    A.atualizarSeletoresIA();
+    A.toast('IA: ' + A.nomeIA() + ((modo === 'gemini' || modo === 'claude') && !A.pref.persistir ? '. A chave vale até fechar a aba; para guardá-la, ative "Manter os dados neste aparelho" em ⚙️.' : ''), 6000);
+    document.dispatchEvent(new CustomEvent('bizu-ia-trocada'));
+    return true;
+  };
+  document.addEventListener('change', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('ia-sel')) return;
+    if (!A.trocarIA(e.target.value)) A.atualizarSeletoresIA();
+  });
+  document.addEventListener('DOMContentLoaded', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.ia-sel-slot'), function (s) { s.innerHTML = A.htmlSeletorIA(); });
+    A.atualizarSeletoresIA();
+  });
+
   A.navegadorTemIA = function () {
     if (!('LanguageModel' in window)) return Promise.resolve('indisponivel');
     try { return window.LanguageModel.availability().catch(function () { return 'indisponivel'; }); } catch (e) { return Promise.resolve('indisponivel'); }

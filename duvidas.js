@@ -268,7 +268,7 @@
       pend = { mapa: mapa, fontes: base.slice(0, 4).map(function (d) { return d.b; }) };
       var txt = 'INSTRUÇÕES:\n' + SISTEMA + '\n\n' + montarTexto(q, base, '', mapa);
       $('#dv-colar').hidden = false;
-      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { A.toast('Pergunta copiada. Cole no Gemini, ChatGPT ou Claude e traga a resposta.', 6000); })
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { A.toast('Pergunta copiada. Abra o ' + ({ gemini: 'Gemini', chatgpt: 'ChatGPT', claude: 'Claude' }[A.pref.ia_colar] || 'Gemini') + ' (botão abaixo), cole e traga a resposta.', 6000); })
         .catch(function () { $('#dv-resposta').value = txt; A.toast('Copie o texto da caixa, cole na IA e substitua pela resposta.', 6000); });
       return;
     }
@@ -299,11 +299,12 @@
     if (peca && !$('#dv-pergunta').value) $('#dv-pergunta').placeholder = 'Sua dúvida sobre "' + peca + '"…';
     else $('#dv-pergunta').placeholder = 'Escreva do seu jeito. Ex.: a testemunha não veio, e agora?';
     setTimeout(function () { $('#dv-pergunta').focus(); }, 50);
-    $('#dv-modo').textContent = { off: 'IA desligada', copiar: 'IA: copiar e colar (grátis)', gemini: 'IA: Gemini com sua chave', navegador: 'IA do navegador' }[A.pref.ia];
+    A.atualizarSeletoresIA();
     $('#dv-config').hidden = A.pref.ia !== 'off';
     chips(); lista(); renderConversa();
   };
 
+  document.addEventListener('bizu-ia-trocada', function () { if (!$('#tela-duvidas').hidden) { $('#dv-config').hidden = A.pref.ia !== 'off'; if (A.pref.ia !== 'copiar') $('#dv-colar').hidden = true; } });
   var tLista; document.addEventListener('input', function (e) { if (e.target.id === 'dv-pergunta') { clearTimeout(tLista); tLista = setTimeout(lista, 150); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#tela-duvidas').hidden && $('#janela').hidden) A.fecharDuvidas(); });
   document.addEventListener('keydown', function (e) { if (e.target && e.target.id === 'dv-pergunta' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); perguntar(); } });
@@ -322,9 +323,7 @@
     if (b.id === 'dv-limpar') { historico = []; renderConversa(); }
     if (b.id === 'dv-fechar') A.fecharDuvidas();
     if (b.dataset.dvModo) {
-      if (!A.pref.ia_termo && !window.confirm('Ao usar a IA, a pergunta vai para o serviço de IA que VOCÊ escolher, conforme os termos dele. Dados pessoais são anonimizados. Concorda?')) return;
-      A.pref.ia_termo = true; A.pref.ia = b.dataset.dvModo; A.salvarPref();
-      if (b.dataset.dvModo === 'gemini' && !A.chaveIA()) { var k = window.prompt('Cole sua chave gratuita do Gemini (aistudio.google.com/apikey):'); if (k) A.definirChaveIA(k.trim()); }
+      A.pref.ia_termo = true; if (!A.trocarIA(b.dataset.dvModo === 'copiar' ? 'copiar:' + (A.pref.ia_colar || 'gemini') : b.dataset.dvModo)) return;
       A.abrirDuvidas(filtro, peca);
     }
   });

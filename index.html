@@ -170,9 +170,7 @@
           <p class="muted">1) Copie o comando · 2) cole na IA gratuita que preferir · 3) cole a resposta aqui.</p>
           <div class="acoes-linha">
             <button class="btn" id="ia-copiar">📋 Copiar comando</button>
-            <a class="btn sec" href="https://gemini.google.com/app" target="_blank" rel="noopener">Abrir Gemini</a>
-            <a class="btn sec" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir ChatGPT</a>
-            <a class="btn sec" href="https://claude.ai/new" target="_blank" rel="noopener">Abrir Claude</a>
+            <span class="ia-links" data-cls="btn sec" data-pre="Abrir "></span>
           </div>
           <textarea id="ia-resposta" rows="4" placeholder="Cole aqui a resposta da IA"></textarea>
           <button class="btn" id="ia-processar">Aplicar resposta colada</button>
@@ -187,13 +185,14 @@
 <button id="dv-fab" class="dv-fab" title="Tirar uma dúvida agora (sem sair da tela)">❓ Dúvida?</button>
 <aside id="tela-duvidas" class="dv-painel" hidden aria-label="Dúvidas do Encarregado">
   <div class="as-cab"><b>❓ Dúvidas do Encarregado</b><span class="esp"></span><button class="btn sec mini" id="dv-limpar" title="Nova conversa">Nova</button><button class="btn sec mini" id="dv-fechar" aria-label="Fechar">✕</button></div>
-  <p class="muted dv-sub"><span id="dv-onde"></span> · <span id="dv-modo"></span></p>
+  <p class="muted dv-sub"><span id="dv-onde"></span></p>
+  <label class="ia-linha-sel">IA: <span class="ia-sel-slot"></span></label>
   <div id="dv-config" class="as-config" hidden><p><b>Escolha como usar a IA (gratuito):</b></p>
-    <div class="acoes-linha"><button class="btn mini" data-dv-modo="copiar">Copiar e colar (sem chave)</button><button class="btn sec mini" data-dv-modo="gemini">Minha chave do Gemini</button><button class="btn sec mini" data-dv-modo="navegador">IA do navegador</button></div></div>
+    <div class="acoes-linha"><button class="btn mini" data-dv-modo="copiar">Copiar e colar (sem chave)</button><button class="btn sec mini" data-dv-modo="gemini">Gemini automático (chave grátis)</button><button class="btn sec mini" data-dv-modo="claude">Claude automático (chave paga)</button><button class="btn sec mini" data-dv-modo="navegador">IA do navegador</button></div></div>
   <div class="dv-rolagem">
     <div id="dv-conversa" class="as-conversa dv-conversa"></div>
     <div id="dv-colar" hidden>
-      <div class="acoes-linha"><a class="btn sec mini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a><a class="btn sec mini" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="btn sec mini" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div>
+      <div class="acoes-linha ia-links" data-cls="btn sec mini"></div>
       <textarea id="dv-resposta" rows="4" placeholder="Cole aqui a resposta da IA"></textarea>
       <button class="btn mini" id="dv-processar">Mostrar resposta</button>
     </div>
@@ -207,18 +206,19 @@
 
 <!-- ASSISTENTE IA (todas as telas) -->
 <aside id="assistente" class="assistente" hidden aria-label="Assistente IA">
-  <div class="as-cab"><b>🤖 Assistente Bizu</b> <span id="as-modo" class="muted"></span><span class="esp"></span>
+  <div class="as-cab"><b>🤖 Assistente Bizu</b><span class="esp"></span>
     <button class="btn sec mini" id="as-limpar" title="Nova conversa">Nova</button><button class="btn sec mini" id="as-fechar" aria-label="Fechar">✕</button></div>
+  <label class="ia-linha-sel">IA: <span class="ia-sel-slot"></span></label>
   <div id="as-config" class="as-config" hidden>
     <p><b>Escolha como usar a IA (gratuito):</b></p>
-    <div class="acoes-linha"><button class="btn mini" data-as-modo="copiar">Copiar e colar (sem chave)</button><button class="btn sec mini" data-as-modo="gemini">Minha chave do Gemini</button><button class="btn sec mini" data-as-modo="navegador">IA do navegador</button></div>
+    <div class="acoes-linha"><button class="btn mini" data-as-modo="copiar">Copiar e colar (sem chave)</button><button class="btn sec mini" data-as-modo="gemini">Gemini automático (chave grátis)</button><button class="btn sec mini" data-as-modo="claude">Claude automático (chave paga)</button><button class="btn sec mini" data-as-modo="navegador">IA do navegador</button></div>
   </div>
   <div id="as-conversa" class="as-conversa"></div>
   <div class="atalhos" id="as-atalhos"></div>
   <label class="chk" id="as-dados-l"><input type="checkbox" id="as-dados" checked> enviar o resumo deste procedimento (anonimizado)</label>
   <div class="ia-linha"><textarea id="as-pergunta" rows="2" placeholder="Pergunte: ex.: posso ouvir a testemunha da defesa antes da do processo?"></textarea><button class="btn" id="as-enviar">Enviar</button></div>
   <div id="as-colar" hidden>
-    <div class="acoes-linha"><a class="btn sec mini" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a><a class="btn sec mini" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="btn sec mini" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a></div>
+    <div class="acoes-linha ia-links" data-cls="btn sec mini"></div>
     <textarea id="as-resposta" rows="4" placeholder="Cole aqui a resposta da IA"></textarea>
     <button class="btn mini" id="as-processar">Mostrar resposta</button>
   </div>

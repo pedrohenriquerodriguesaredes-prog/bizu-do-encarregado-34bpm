@@ -226,24 +226,28 @@
       : '<span>🔒 <b>Sessão protegida:</b> os dados somem ao fechar esta aba (ideal para computador compartilhado).</span> <button class="lnk" id="faixa-mudar">Manter neste aparelho (uso pessoal)</button>') + '</div>';
   }
   function abrirConfig() {
-    var p = A.pref, temChave = !!A.chaveIA();
+    var p = A.pref, temChave = !!A.chaveIA(), temClaude = !!A.chaveClaude();
     A.abrirJanela('<h2>⚙️ Configurações</h2>' +
       '<h3>Privacidade</h3><label class="chk"><input type="checkbox" id="cf-persistir"' + (p.persistir ? ' checked' : '') + '> Manter os dados neste aparelho (somente celular/computador pessoal). Apagados após 72h sem uso.</label>' +
       '<h3>Abrir peças em</h3><select id="cf-abrir"><option value="perguntar">Perguntar sempre</option><option value="word">Word (.docx)</option><option value="gdocs">Google Docs</option></select>' +
-      '<h3>Inteligência artificial (opcional e gratuita)</h3><p class="muted">Vale para o Assistente e para a IA dentro das peças. O site funciona por completo sem IA.</p>' +
-      '<select id="cf-ia"><option value="off">Desligada</option><option value="copiar">Copiar e colar (grátis, sem chave, funciona no celular)</option><option value="gemini">Minha chave gratuita do Gemini (automático)</option><option value="navegador">IA do próprio navegador (experimental, Chrome de computador)</option></select>' +
+      '<h3>Inteligência artificial (opcional)</h3><p class="muted">Vale para as Dúvidas, o Assistente e a IA dentro das peças. Também dá para trocar a qualquer momento no seletor "IA:" do painel. O site funciona por completo sem IA.</p>' +
+      '<select id="cf-ia"><option value="off">Desligada</option><option value="copiar">Copiar e colar (grátis, sem chave, funciona no celular)</option><option value="gemini">Gemini automático (chave gratuita)</option><option value="claude">Claude automático (chave da API, paga por uso)</option><option value="navegador">IA do próprio navegador (experimental, Chrome de computador)</option></select>' +
       '<div id="cf-gemini"><label>Chave do Gemini (Google AI Studio)<input id="cf-chave" type="password" autocomplete="off" placeholder="' + (temChave ? '•••••• (salva)' : 'cole sua chave aqui') + '"></label>' +
       '<div class="acoes-linha"><a class="btn sec mini" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Obter chave gratuita</a><button class="btn sec mini" id="cf-apagar-chave">Apagar minha chave</button></div>' +
       '<label>Modelo<input id="cf-modelo" value="' + esc(p.gemini_modelo) + '"></label><p class="muted">O plano gratuito tem limite de pedidos por minuto e por dia. A chave fica só neste aparelho.</p></div>' +
+      '<div id="cf-claude"><label>Chave da API do Claude (Anthropic)<input id="cf-chave-claude" type="password" autocomplete="off" placeholder="' + (temClaude ? '•••••• (salva)' : 'cole sua chave aqui') + '"></label>' +
+      '<div class="acoes-linha"><a class="btn sec mini" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Obter chave</a><button class="btn sec mini" id="cf-apagar-claude">Apagar minha chave</button></div>' +
+      '<label>Modelo<input id="cf-modelo-claude" value="' + esc(p.claude_modelo) + '"></label><p class="muted">A API do Claude é paga por uso (créditos na conta). Para usar o Claude de graça, escolha "Copiar e colar" com o Claude como preferido.</p></div>' +
+      '<div id="cf-colar"><label>IA preferida no copiar e colar<select id="cf-ia-colar"><option value="gemini">Gemini</option><option value="claude">Claude</option><option value="chatgpt">ChatGPT</option></select></label></div>' +
       '<p id="cf-nav" class="muted"></p>' +
       '<label class="chk"><input type="checkbox" id="cf-anon"' + (p.anonimizar ? ' checked' : '') + '> Anonimizar antes de enviar (recomendado)</label>' +
       '<h3>Google Docs</h3><label>Client ID OAuth do Google (opcional, ver README)<input id="cf-gid" value="' + esc(p.google_client_id) + '" placeholder="xxxx.apps.googleusercontent.com"></label>' +
       '<div class="acoes-linha"><button class="btn sec mini" id="cf-sair-google">Desconectar conta Google</button></div>' +
       '<h3>Tudo</h3><div class="acoes-linha"><button class="btn perigo mini" id="cf-apagar-tudo">Apagar todos os dados do site neste aparelho</button></div>' +
       '<div class="acoes-linha" style="justify-content:flex-end"><button class="btn" id="cf-salvar">Salvar</button></div>');
-    $('#cf-abrir').value = p.abrir_em; $('#cf-ia').value = p.ia;
+    $('#cf-abrir').value = p.abrir_em; $('#cf-ia').value = p.ia; $('#cf-ia-colar').value = p.ia_colar || 'gemini';
     function vis() {
-      $('#cf-gemini').hidden = $('#cf-ia').value !== 'gemini'; $('#cf-nav').textContent = '';
+      $('#cf-gemini').hidden = $('#cf-ia').value !== 'gemini'; $('#cf-claude').hidden = $('#cf-ia').value !== 'claude'; $('#cf-colar').hidden = $('#cf-ia').value !== 'copiar'; $('#cf-nav').textContent = '';
       if ($('#cf-ia').value === 'navegador') A.navegadorTemIA().then(function (s) { $('#cf-nav').textContent = s === 'indisponivel' || s === 'unavailable' ? '⚠️ Este navegador não tem IA embutida disponível. Use "Copiar e colar".' : 'IA do navegador: ' + s + ' (o modelo pode ser baixado no 1º uso).'; });
     }
     $('#cf-ia').onchange = vis; vis();
@@ -257,9 +261,12 @@
     p.abrir_em = $('#cf-abrir').value; p.ia = $('#cf-ia').value; p.anonimizar = $('#cf-anon').checked;
     if (!p.anonimizar && !window.confirm('Sem anonimização, nomes e números reais vão para o serviço de IA. Confirmar?')) { p.anonimizar = true; }
     p.gemini_modelo = $('#cf-modelo').value.trim() || 'gemini-flash-latest';
+    p.claude_modelo = $('#cf-modelo-claude').value.trim() || 'claude-sonnet-5-5'; p.ia_colar = $('#cf-ia-colar').value;
+    var cc = $('#cf-chave-claude').value.trim(); if (cc) A.definirChaveClaude(cc);
+    if (p.ia === 'claude' && !A.chaveClaude()) { A.toast('Informe a chave da API do Claude.'); return; }
     p.google_client_id = $('#cf-gid').value.trim();
     var ch = $('#cf-chave').value.trim(); if (ch) A.definirChaveIA(ch);
-    A.salvarPref(); A.fecharJanela(); faixa(); A.toast('Configurações salvas.');
+    A.salvarPref(); A.fecharJanela(); faixa(); A.atualizarSeletoresIA(); document.dispatchEvent(new CustomEvent('bizu-ia-trocada')); A.toast('Configurações salvas.');
   }
   function copiarParaDocs() {
     var c = A.contexto(), ctx = {};
@@ -313,6 +320,7 @@
       if (b.id === 'copiar-gdocs') copiarParaDocs();
       if (b.id === 'abrir-config') abrirConfig();
       if (b.id === 'cf-salvar') salvarConfig();
+      if (b.id === 'cf-apagar-claude') { A.definirChaveClaude(''); A.toast('Chave do Claude apagada deste aparelho.'); $('#cf-chave-claude').placeholder = 'cole sua chave aqui'; }
       if (b.id === 'cf-apagar-chave') { A.definirChaveIA(''); A.toast('Chave apagada deste aparelho.'); $('#cf-chave').placeholder = 'cole sua chave aqui'; }
       if (b.id === 'cf-sair-google') A.sairGoogle();
       if (b.id === 'cf-apagar-tudo') { if (window.confirm('Apagar TODOS os dados do site neste aparelho (procedimentos, Unidade, preferências e chave)?')) { A.apagarTudo(); location.hash = ''; location.reload(); } }

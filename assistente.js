@@ -61,8 +61,7 @@
   A.abrirAssistente = function (perguntaInicial) {
     if (A.fecharDuvidas && !$('#tela-duvidas').hidden) A.fecharDuvidas();
     var p = $('#assistente'); p.hidden = false; $('#dv-fab').hidden = true;
-    var modo = A.pref.ia;
-    $('#as-modo').textContent = { off: 'IA desligada', copiar: 'modo copiar e colar (grátis)', gemini: 'Gemini com sua chave gratuita', navegador: 'IA do navegador' }[modo];
+    var modo = A.pref.ia; A.atualizarSeletoresIA();
     $('#as-config').hidden = modo !== 'off';
     $('#as-atalhos').innerHTML = A.ATALHOS_ASSISTENTE.map(function (a) { return '<button data-as-atalho="' + esc(a) + '">' + esc(a) + '</button>'; }).join('');
     $('#as-dados-l').hidden = !A.estado;
@@ -82,7 +81,7 @@
       pendenteCopiar = m;
       $('#as-colar').hidden = false;
       var txt = 'INSTRUÇÕES:\n' + A.ASSISTENTE_SISTEMA + '\n\n' + m.texto;
-      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { A.toast('Pergunta copiada. Cole no Gemini/ChatGPT/Claude e traga a resposta.', 6000); })
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { A.toast('Pergunta copiada. Abra o ' + ({ gemini: 'Gemini', chatgpt: 'ChatGPT', claude: 'Claude' }[A.pref.ia_colar] || 'Gemini') + ' (botão abaixo), cole e traga a resposta.', 6000); })
         .catch(function () { $('#as-resposta').value = txt; A.toast('Copie o texto da caixa, cole na IA e substitua pela resposta.', 6000); });
       return;
     }
@@ -110,12 +109,11 @@
       $('#as-resposta').value = ''; $('#as-colar').hidden = true; render();
     }
     if (b.dataset.asModo) {
-      if (!A.pref.ia_termo && !window.confirm('Ao usar a IA, o texto da pergunta (e os dados do procedimento, se você marcar a opção) vai para o serviço de IA que VOCÊ escolher, conforme os termos dele. Nomes, números, REDS, CPF e RG são anonimizados antes do envio. Concorda?')) return;
-      A.pref.ia_termo = true; A.pref.ia = b.dataset.asModo; A.salvarPref();
-      if (b.dataset.asModo === 'gemini' && !A.chaveIA()) { var k = window.prompt('Cole sua chave gratuita do Gemini (obtenha em aistudio.google.com/apikey):'); if (k) A.definirChaveIA(k.trim()); }
+      if (!A.trocarIA(b.dataset.asModo === 'copiar' ? 'copiar:' + (A.pref.ia_colar || 'gemini') : b.dataset.asModo)) return;
       A.abrirAssistente();
     }
   });
+  document.addEventListener('bizu-ia-trocada', function () { if (!$('#assistente').hidden) { $('#as-config').hidden = A.pref.ia !== 'off'; if (A.pref.ia !== 'copiar') $('#as-colar').hidden = true; } });
   document.addEventListener('keydown', function (e) {
     if (e.target && e.target.id === 'as-pergunta' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); }
   });
