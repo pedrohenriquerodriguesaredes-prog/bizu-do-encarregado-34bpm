@@ -175,3 +175,4 @@ details.uni-det[open] > summary h2::after { content: "▴"; }
 @media print { .lateral, .topo-acoes { display: none !important; } }
 .grupo-tit, legend { color: var(--caqui-txt); }
 .as-msg.eu { background: var(--preto); }
+@media (max-width: 430px) { #btn-info { display: none; } }

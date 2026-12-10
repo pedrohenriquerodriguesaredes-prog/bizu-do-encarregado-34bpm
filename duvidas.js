@@ -204,6 +204,46 @@
 
   // ---------------------------------------------------------- tela
   var historico = [], filtro = 'todos', pend = null, peca = '';
+  // ---------------------------------------------------------------- acervo da Doutrina Operacional (integração)
+  A.ACERVO_URL = 'https://apf-34bpm.github.io/doutrina-operacional/data/pacote-bizu.json';
+  A.DOUTRINA_URL = 'https://apf-34bpm.github.io/doutrina-operacional/';
+  var ACV = null, ACV_P = null, ACV_DF = {};
+  function carregarAcervo() {
+    if (ACV || ACV_P) return ACV_P || Promise.resolve(ACV);
+    ACV_P = fetch(A.ACERVO_URL, { cache: 'default' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) {
+      ACV = { docs: j.docs || {}, partes: (j.partes || []).map(function (p) { var R = radicais(p[2]); Object.keys(R).forEach(function (w) { ACV_DF[w] = (ACV_DF[w] || 0) + 1; }); return { k: p[0], p: p[1], t: p[2], R: R }; }) };
+      return ACV;
+    }).catch(function () { ACV_P = null; return null; });
+    return ACV_P;
+  }
+  A.carregarAcervo = carregarAcervo;
+  function trecho(t, exp) {
+    var ws = t.split(/(?<=[.;:!?])\s+/), melhor = 0, mi = 0;
+    ws.forEach(function (fr, i) { var R = radicais(fr), s = 0; Object.keys(exp).forEach(function (w) { if (R[w]) s += exp[w]; }); if (s > melhor) { melhor = s; mi = i; } });
+    var out = ws.slice(Math.max(0, mi - 1), mi + 2).join(' ');
+    return out.length > 420 ? out.slice(0, 417) + '…' : out;
+  }
+  A.buscarAcervo = function (q, n) {
+    if (!ACV) return [];
+    var exp = entender(q), termos = Object.keys(exp); if (!termos.length) return [];
+    var N = ACV.partes.length;
+    return ACV.partes.map(function (p) {
+      var s = 0, ach = 0; termos.forEach(function (w) { if (p.R[w]) { s += exp[w] * Math.log(1 + N / (1 + (ACV_DF[w] || 0))); ach++; } });
+      return { p: p, s: s * (ach > 1 ? 1 + ach * 0.15 : 1) };
+    }).filter(function (x) { return x.s >= 6; }).sort(function (a, b) { return b.s - a.s; }).slice(0, n || 3).map(function (x) {
+      var d = ACV.docs[x.p.k] || {}; return { k: x.p.k, doc: d.n || x.p.k, pag: x.p.p, pdf: !!d.pdf, txt: trecho(x.p.t, exp), completo: x.p.t };
+    });
+  };
+  function linkAcervo(a, q) {
+    return A.DOUTRINA_URL + (a.pdf ? '#/pdf?k=' + a.k + '&p=' + a.pag + '&q=' + encodeURIComponent(q.slice(0, 60)) : '#/busca?q=' + encodeURIComponent(q.slice(0, 80)));
+  }
+  function htmlAcervo(q) {
+    var r = A.buscarAcervo(q, 3);
+    if (!r.length) return '';
+    return '<h4 class="dv-tit">📚 No acervo da Doutrina Operacional</h4>' + r.map(function (a) {
+      return '<div class="dv-acv" data-f34-bloco><p>' + esc(a.txt) + '</p><p class="muted"><b>' + esc(a.doc) + '</b>, p. ' + esc(a.pag) + ' · <a href="' + esc(linkAcervo(a, q)) + '" target="_blank" rel="noopener">abrir na Doutrina ↗</a> ' + (window.F34 ? F34.botaoLer('') : '') + '</p></div>';
+    }).join('');
+  }
   function chips() {
     var usados = {}; A.DUVIDAS.forEach(function (d) { d.t.forEach(function (t) { usados[t] = 1; }); });
     var ops = [['todos', 'Todos'], ['geral', 'Gerais'], ['oitivas', 'Oitivas']].concat(A.ORDEM.filter(function (id) { return usados[id]; }).map(function (id) { return [id, A.PROCS[id].sigla]; }));
@@ -214,14 +254,15 @@
     $('#dv-chips').hidden = !!q;
     $('#dv-lista-tit').textContent = q ? 'Pode ser isto (resposta pronta do NJD):' : 'Respostas prontas do NJD';
     $('#dv-lista').innerHTML = r.length ? r.map(function (x, k) {
-      return '<details class="dv-item"' + (q && k === 0 ? ' open' : '') + '><summary>' + esc(x.d.p) + '</summary><p>' + esc(x.d.r) + '</p><p class="muted">📚 ' + esc(x.d.b) + '</p></details>';
+      return '<details class="dv-item"' + (q && k === 0 ? ' open' : '') + '><summary>' + esc(x.d.p) + '</summary><div data-f34-bloco><p>' + esc(x.d.r) + '</p><p class="muted">📚 ' + esc(x.d.b) + ' ' + (window.F34 ? F34.botaoLer('') : '') + '</p></div></details>';
     }).join('') : '<p class="muted">Nada pronto na base para isso. Toque em <b>🤖 Perguntar à IA</b>.</p>';
+    if (q) { var hA = htmlAcervo(q); if (hA) $('#dv-lista').insertAdjacentHTML('beforeend', hA); else if (!ACV) carregarAcervo().then(function (a) { if (a && $('#dv-pergunta').value.trim() === q) lista(); }); }
   }
   function renderConversa() {
     $('#dv-conversa').innerHTML = historico.map(function (h) {
       if (h.role === 'user') return '<div class="as-msg eu">' + esc(h.text) + '</div>';
-      return '<div class="as-msg ia">' + A.formatarIA(h.text) + (h.fontes ? '<p class="muted">Base consultada: ' + h.fontes.map(esc).join(' · ') + '</p>' : '') +
-        '<div class="acoes-linha"><button class="btn sec mini" data-dv-copiar="' + historico.indexOf(h) + '">📋 Copiar</button></div></div>';
+      return '<div class="as-msg ia" data-f34-bloco>' + A.formatarIA(h.text) + (h.fontes ? '<p class="muted f34-nao-ler">Base consultada: ' + h.fontes.map(esc).join(' · ') + '</p>' : '') +
+        '<div class="acoes-linha"><button class="btn sec mini" data-dv-copiar="' + historico.indexOf(h) + '">📋 Copiar</button>' + (window.F34 ? F34.botaoLer('') : '') + '</div></div>';
     }).join('');
   }
   A.formatarIA = function (t) { return esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/^#+\s*(.+)$/gm, '<b>$1</b>').replace(/^\s*[-*]\s+/gm, '• ').replace(/\n/g, '<br>'); };
@@ -234,7 +275,7 @@
     '"posso pôr advogado?" = constituição de defensor). Interprete a INTENÇÃO, não as palavras literais, usando também o contexto da conversa anterior. ' +
     'Formato da resposta: 1) "Entendi que você quer saber:" + a dúvida reescrita em termos técnicos (uma linha); se houver mais de uma leitura possível, ' +
     'diga qual adotou e, ao final, pergunte se era isso; 2) resposta objetiva; 3) passo a passo, se couber; 4) "Base legal:" com os dispositivos. ' +
-    'Use PRIMEIRO os trechos da BASE DO NJD fornecidos; complemente com seu conhecimento só se tiver segurança. Se não tiver certeza de um artigo, prazo ou ' +
+    'Use PRIMEIRO os trechos da BASE DO NJD e os TRECHOS DO ACERVO DA DOUTRINA OPERACIONAL fornecidos (ao usar um trecho do acervo, cite o documento e a página, ex.: "MAPPA Anotado, p. 45"); complemente com seu conhecimento só se tiver segurança. Se não tiver certeza de um artigo, prazo ou ' +
     'da vigência, diga claramente e recomende conferir no MAPPA anotado ou com o NJD. Nunca invente dispositivos, números ou prazos. Não peça nem repita dados pessoais.';
   var SISTEMA_INTERPRETA = 'Você interpreta dúvidas de policiais militares sobre procedimentos administrativos e de PJM da PMMG, escritas em linguagem comum. ' +
     'Reescreva a dúvida em termos técnicos da doutrina (MAPPA, CEDM, CPPM, MAGEF) e extraia palavras-chave técnicas. Responda SOMENTE com JSON: ' +
@@ -243,6 +284,11 @@
   function contextoConversa() {
     return historico.slice(-4).map(function (h) { return (h.role === 'user' ? 'Usuário: ' : 'Resposta anterior: ') + String(h.text).slice(0, 600); }).join('\n');
   }
+  function acervoTexto(q) {
+    var r = A.buscarAcervo(q, 4); if (!r.length) return '';
+    return 'TRECHOS DO ACERVO DA DOUTRINA OPERACIONAL (34º BPM):\n' + r.map(function (a, i) { return '[A' + (i + 1) + '] ' + a.doc + ', p. ' + a.pag + ': ' + (a.completo.length > 900 ? a.completo.slice(0, 900) + '…' : a.completo); }).join('\n\n') + '\n\n';
+  }
+  function fontesAcervo(q) { return A.buscarAcervo(q, 2).map(function (a) { return a.doc + ', p. ' + a.pag; }); }
   function montarTexto(q, base, interp, mapa) {
     var ctx = base.map(function (d, i) { return '[' + (i + 1) + '] P: ' + d.p + '\nR: ' + d.r + '\nBase: ' + d.b; }).join('\n\n');
     var proc = filtro !== 'todos' && A.PROCS[filtro] ? A.PROCS[filtro] : null, conv = contextoConversa();
@@ -250,7 +296,7 @@
       (peca ? 'ETAPA/PEÇA EM QUE O ENCARREGADO ESTÁ: ' + peca + '\n' : '') + (proc || peca ? '\n' : '') +
       (conv ? 'CONVERSA ANTERIOR:\n' + conv + '\n\n' : '') +
       (interp ? 'INTERPRETAÇÃO PRÉVIA DA DÚVIDA: ' + interp + '\n\n' : '') +
-      'BASE DO NJD (trechos relacionados):\n' + (ctx || '(nenhum trecho relacionado)') + '\n\nDÚVIDA DO ENCARREGADO (como ele escreveu): ' + q;
+      'BASE DO NJD (trechos relacionados):\n' + (ctx || '(nenhum trecho relacionado)') + '\n\n' + acervoTexto(q + ' ' + (interp || '')) + 'DÚVIDA DO ENCARREGADO (como ele escreveu): ' + q;
     return mapa.length ? A.anonimizar(texto, mapa) : texto;
   }
   function perguntar() {
@@ -263,9 +309,10 @@
     var ultimo = historico.filter(function (h) { return h.role === 'user'; }).slice(-1)[0];
     var extra = ultimo ? ultimo.text : '';
     historico.push({ role: 'user', text: q }); $('#dv-pergunta').value = ''; renderConversa(); lista();
+    if (A.pref.ia === 'copiar' && !ACV && !perguntar._esperou) { perguntar._esperou = 1; historico.pop(); $('#dv-pergunta').value = q; carregarAcervo().then(function () { perguntar(); perguntar._esperou = 0; }); return; }
     if (A.pref.ia === 'copiar') {
       var base = A.buscarDuvidas(q, procF, 8, extra).map(function (x) { return x.d; });
-      pend = { mapa: mapa, fontes: base.slice(0, 4).map(function (d) { return d.b; }) };
+      pend = { mapa: mapa, fontes: base.slice(0, 4).map(function (d) { return d.b; }).concat(fontesAcervo(q)) };
       var txt = 'INSTRUÇÕES:\n' + SISTEMA + '\n\n' + montarTexto(q, base, '', mapa);
       $('#dv-colar').hidden = false;
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { A.toast('Pergunta copiada. Abra o ' + ({ gemini: 'Gemini', chatgpt: 'ChatGPT', claude: 'Claude' }[A.pref.ia_colar] || 'Gemini') + ' (botão abaixo), cole e traga a resposta.', 6000); })
@@ -283,7 +330,7 @@
         var base = A.buscarDuvidas(q, proc2, 8, interp + ' ' + termos + ' ' + extra).map(function (x) { return x.d; });
         $('#dv-perguntar').textContent = 'Respondendo…';
         return A.chamarIA({ sistema: SISTEMA, usuario: montarTexto(q, base, interp, mapa), json: false, mapa: mapa })
-          .then(function (r) { historico.push({ role: 'model', text: A.desanonimizar(r, mapa), fontes: base.slice(0, 4).map(function (d) { return d.b; }) }); });
+          .then(function (r) { historico.push({ role: 'model', text: A.desanonimizar(r, mapa), fontes: base.slice(0, 4).map(function (d) { return d.b; }).concat(fontesAcervo(q + ' ' + interp)) }); });
       })
       .catch(function (e) { historico.push({ role: 'model', text: '⚠️ ' + e.message }); })
       .then(function () { renderConversa(); rolarFim(); $('#dv-perguntar').disabled = false; $('#dv-perguntar').textContent = '🤖 Perguntar à IA'; });
@@ -298,7 +345,7 @@
     $('#dv-onde').textContent = filtro !== 'todos' ? 'No ' + A.PROCS[filtro].sigla + (peca ? ' · ' + peca : '') : 'Todos os procedimentos';
     if (peca && !$('#dv-pergunta').value) $('#dv-pergunta').placeholder = 'Sua dúvida sobre "' + peca + '"…';
     else $('#dv-pergunta').placeholder = 'Escreva do seu jeito. Ex.: a testemunha não veio, e agora?';
-    setTimeout(function () { $('#dv-pergunta').focus(); }, 50);
+    setTimeout(function () { $('#dv-pergunta').focus(); }, 50); carregarAcervo();
     A.atualizarSeletoresIA();
     $('#dv-config').hidden = A.pref.ia !== 'off';
     chips(); lista(); renderConversa();

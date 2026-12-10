@@ -16,7 +16,7 @@
     'fatos, números de documentos ou dispositivos. Marcadores como [ENCARREGADO] ou [SINDICADO_1] substituem dados pessoais: use-os como estão. ' +
     'Quando o usuário pedir um texto de peça, entregue o texto pronto para colar, com lacunas entre ⟦ ⟧ onde faltar dado. ' +
     'O usuário costuma escrever em linguagem do dia a dia, com gírias, abreviações e erros de digitação: interprete a INTENÇÃO (use o histórico da conversa), ' +
-    'traduza para os termos da doutrina e, se a pergunta for ambígua, diga como entendeu antes de responder. Use primeiro os trechos da BASE DO NJD.';
+    'traduza para os termos da doutrina e, se a pergunta for ambígua, diga como entendeu antes de responder. Use primeiro os trechos da BASE DO NJD e do ACERVO DA DOUTRINA OPERACIONAL (cite documento e página).';
 
   A.ATALHOS_ASSISTENTE = [
     'Qual é o próximo passo neste procedimento?',
@@ -42,7 +42,10 @@
     var mapa = A.estado && A.pref.anonimizar ? A.mapaAnonimizacao() : [];
     var ctx = 'CONTEXTO (tela atual do site): ' + JSON.stringify(incluir ? contextoAtual() : { procedimento: A.proc() ? A.proc().nome : 'nenhum aberto' });
     var base = A.buscarDuvidas ? A.buscarDuvidas(pergunta, A.estado ? A.estado.proc : '', 5).map(function (x, i) { return '[' + (i + 1) + '] P: ' + x.d.p + '\nR: ' + x.d.r + '\nBase: ' + x.d.b; }).join('\n\n') : '';
-    var texto = ctx + (base ? '\n\nBASE DO NJD (trechos relacionados):\n' + base : '') + '\n\nPERGUNTA (como o usuário escreveu): ' + pergunta;
+    var acv = A.buscarAcervo ? A.buscarAcervo(pergunta, 3) : [];
+    var texto = ctx + (base ? '\n\nBASE DO NJD (trechos relacionados):\n' + base : '') +
+      (acv.length ? '\n\nTRECHOS DO ACERVO DA DOUTRINA OPERACIONAL (cite documento e página ao usar):\n' + acv.map(function (a, i) { return '[A' + (i + 1) + '] ' + a.doc + ', p. ' + a.pag + ': ' + a.completo.slice(0, 800); }).join('\n\n') : '') +
+      '\n\nPERGUNTA (como o usuário escreveu): ' + pergunta;
     if (mapa.length) texto = A.anonimizar(texto, mapa);
     return { texto: texto, mapa: mapa };
   }
@@ -50,7 +53,7 @@
   function render() {
     var el = $('#as-conversa'); if (!el) return;
     el.innerHTML = historico.length ? historico.map(function (m) {
-      return '<div class="as-msg ' + (m.role === 'user' ? 'eu' : 'ia') + '">' + (m.role === 'user' ? esc(m.text) : formatar(m.text)) + '</div>';
+      return '<div class="as-msg ' + (m.role === 'user' ? 'eu' : 'ia') + '"' + (m.role === 'user' ? '' : ' data-f34-bloco') + '>' + (m.role === 'user' ? esc(m.text) : formatar(m.text) + (window.F34 ? ' ' + F34.botaoLer('') : '')) + '</div>';
     }).join('') : '<p class="muted">Pergunte qualquer coisa sobre o procedimento, a legislação, prazos ou a redação das peças.</p>';
     el.scrollTop = el.scrollHeight;
   }
@@ -60,7 +63,7 @@
 
   A.abrirAssistente = function (perguntaInicial) {
     if (A.fecharDuvidas && !$('#tela-duvidas').hidden) A.fecharDuvidas();
-    var p = $('#assistente'); p.hidden = false; $('#dv-fab').hidden = true;
+    var p = $('#assistente'); p.hidden = false; $('#dv-fab').hidden = true; if (A.carregarAcervo) A.carregarAcervo();
     var modo = A.pref.ia; A.atualizarSeletoresIA();
     $('#as-config').hidden = modo !== 'off';
     $('#as-atalhos').innerHTML = A.ATALHOS_ASSISTENTE.map(function (a) { return '<button data-as-atalho="' + esc(a) + '">' + esc(a) + '</button>'; }).join('');

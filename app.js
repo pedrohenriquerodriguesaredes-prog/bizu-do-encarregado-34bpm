@@ -289,6 +289,8 @@
       { ic: '📘', txt: 'MAPPA anotado', clique: '#abrir-mappa' },
       { ic: A.pref.persistir ? '💾' : '🔒', txt: 'Privacidade e avisos', clique: abrirInfo },
       { ic: '⚙️', txt: 'Configurações', clique: '#abrir-config' },
+      { ic: '♿', txt: 'Acessibilidade', desc: 'Letra maior, alto contraste e leitura em voz', clique: function () { F34.abrirAcess(); } },
+      { ic: '🧭', txt: 'Tour de apresentação', clique: function () { F34._tour && F34._tour(true); } },
       { ic: '🧰', txt: 'Outras ferramentas do 34º BPM', clique: function () { F34.abrirFerramentas(); } }]);
   }
   function barraInicio() {
@@ -461,7 +463,23 @@
     renderUnidade(); renderCards(''); faixa(); status();
     var m = location.hash.match(/^#p\/(\w+)/), ant = A.procAnterior();
     if (location.hash === '#duvidas') { irInicio(); irDuvidas(); } else if (m && A.PROCS[m[1]]) A.entrarProc(m[1]); else if (ant && A.PROCS[ant] && !location.hash) A.entrarProc(ant); else irInicio();
-    if (window.F34 && F34.primeiraVez('bizu34-intro-v2')) setTimeout(abrirInfo, 400);
+    if (window.F34) {
+      var tour = F34.tour('bizu34-tour-v1', [
+        { titulo: 'Bem-vindo ao Bizu do Encarregado', texto: 'Monte as peças, controle os prazos e tire dúvidas dos procedimentos administrativos e de PJM. É uma <b>ferramenta de apoio</b>: não substitui o MAPPA, o CEDM, o CPPM nem o MAGEF. Valide sempre com o NJD.' },
+        { sel: '#busca-proc', titulo: 'Escolha o procedimento', texto: 'Pesquise pela sigla ou pelo assunto (ex.: SAD, viatura, ouvidoria). Os mais usados ficam logo abaixo.' },
+        { sel: '.banner-dv', titulo: 'Bateu uma dúvida?', texto: 'Pergunte do seu jeito. A resposta usa a base do NJD e o acervo da Doutrina Operacional (MAPPA Anotado e outras normas), com documento e página.' },
+        { sel: '#btn-info', titulo: 'Seus dados', texto: 'Por padrão, os dados somem ao fechar a aba. No seu aparelho pessoal, você pode mantê-los salvos.' },
+        { sel: '[data-f34-acess]', titulo: 'Acessibilidade', texto: 'Aumente a letra, ative o alto contraste para o sol forte e ouça as respostas em voz alta (🔊).' },
+        { sel: '#f34-barra', titulo: 'Navegação', texto: 'No celular, use a barra de baixo. Dentro de um procedimento ela mostra Dados, Peças, Prazos e Conferir.' },
+        { sel: '[data-f34-ferramentas]', titulo: 'Outras ferramentas', texto: 'Doutrina Operacional, Sistema APF e Gerador de Releases: tudo a um toque.' }]);
+      var nov = F34.novidades('bizu34-novidades', '10/12/2026', [
+        '<b>Identidade visual da PMMG</b> (MIV 2025): cores cáqui e preto e fontes Rawline e Teko.',
+        '<b>Dúvidas integradas à Doutrina Operacional</b>: as respostas trazem trechos do MAPPA Anotado e de outras normas, com documento e página.',
+        '<b>Acessibilidade</b> (botão Aa): letra maior, alto contraste e leitura das respostas em voz alta (🔊).',
+        '<b>Tour</b> de apresentação para quem chega pela primeira vez.',
+        'O <b>Gerador de Releases</b> entrou no botão Ferramentas.']);
+      setTimeout(function () { if (tour()) F34.LS.set('bizu34-novidades', '10/12/2026'); else nov(); }, 500);
+    }
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
   });
 })();
