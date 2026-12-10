@@ -66,6 +66,7 @@
     $('#proc-links').innerHTML = (p.fonte ? '<a class="btn sec mini" href="' + esc(p.fonte) + '" target="_blank" rel="noopener">📖 Guia no Bizu ↗</a>' : '') +
       (p.drive ? '<a class="btn sec mini" href="' + esc(p.drive) + '" target="_blank" rel="noopener">📁 Modelos originais ↗</a>' : '') +
       '<button class="btn sec mini" data-abrir-assistente="Explique o ' + esc(p.sigla) + ' do início ao fim, com prazos e erros comuns.">🤖 Explicar este procedimento</button>';
+    $('#proc-aviso').hidden = !p.aviso; $('#proc-aviso').textContent = p.aviso ? '⚠️ ' + p.aviso : '';
     $('#proc-legis').innerHTML = (p.legislacao || []).map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') || '<li>—</li>';
     $$('[data-so]').forEach(function (b) { b.hidden = !p[b.dataset.so]; });
     renderForm(); renderRoteiro(); renderBarema(); mostrarAba(abaAtual); A.atualizarTudo(); faixa();

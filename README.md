@@ -6,12 +6,19 @@ Desenvolvido por **Arêdes, Asp 26**. Conteúdo de orientação e modelos de ref
 
 > Ferramenta de apoio. **Não substitui** o MAPPA, o CEDM, o CPPM, o MAGEF nem os manuais oficiais. Valide sempre com o NJD da Unidade.
 
-## Procedimentos
+## Procedimentos (todos com roteiro e peças)
 
-| Fase | Procedimentos |
+| Grupo | Procedimentos |
 |---|---|
-| **1 – peças no site** | SAD, PCD, PAV Frota Locada, PAV Frota Orgânica, LI, IPM, Relatório de Acidente com Viatura, Reclamação de Atuação Policial (Ouvidoria), APF (cópia do Sistema APF em `apf/`) |
-| **2 – guia e modelos do Bizu + Assistente IA** | RIP, PADS, PAD, CEDMU, PAE, IT, IPD, AO, PPA, SINSO, PAB, PAC, PRU, PAP, PACE |
+| Disciplinar | SAD, PCD, PAD (CPAD), PADS, PAE, CEDMU |
+| Apuração preliminar | LI, RIP |
+| Viaturas | PAV Frota Locada, PAV Frota Orgânica, Relatório de Acidente com Viatura |
+| Ouvidoria | Reclamação de Atuação Policial |
+| Polícia Judiciária Militar | IPM, IPD, IT, APF (cópia do Sistema APF em `apf/`) |
+| Saúde e pessoal | AO, PPA, SINSO, PAB |
+| Administrativo | PAC, PRU, PAP, PACE |
+
+PADS, PAE, IT, PPA, PAB, PAC, PRU, PAP e PACE ainda não têm guia publicado no Bizu do Encarregado: o roteiro e as peças foram elaborados a partir da legislação e dos Modelos Referenciais do MAPPA, e o site exibe aviso para validação com o NJD.
 
 ## Funções
 
